@@ -6,7 +6,9 @@ I built a shared knowledge base so a teammate using a different AI assistant can
 
 In the public demo, an outgoing observatory operator asks Codex to brief the next shift. Codex leaves one question open. Later, a guided client using Apple’s on-device language model finds that note, checks a new operating decision and saves the answer for the incoming shift lead. The people and records are fictional. Both agents made real tool calls against the ledger.
 
-The fork runs locally with SQLite and exposes five Model Context Protocol (MCP) tools.
+In the full system, agents leave shared action logs of findings, decisions and open questions. Teammates’ agents can also consult the same source documents and load reviewed team procedures as shared skills. WeKnora stores and indexes the text. The knowledge service controls who can read it and tracks which source revision or skill release is current. [WeKnora](https://github.com/Tencent/WeKnora)
+
+This standalone fork runs locally on SQLite with full-text search. It exposes five Model Context Protocol (MCP) tools for finding evidence and saving cited handoffs, and includes one portable handoff skill.
 
 **[Follow a handoff across two agents](doc/collaboration.md)** · **[Explore the architecture](doc/architecture.md)** · **[Connect your agent](doc/agent-client.md)**
 
