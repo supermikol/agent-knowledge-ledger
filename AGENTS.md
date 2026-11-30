@@ -1,0 +1,10 @@
+# Contributor guidance
+
+Read these instructions before changing the project. Keep the experience agent-first. Let the client gather evidence, test a revised query, and recover from stale references. Involve the operator when source authority, the intended audience, or an irreversible choice needs their judgment.
+
+- Explain the observable behavior and the decision a reader can make. Give the shortest runnable example that proves it. Make assumptions, costs and coverage limits explicit.
+- Use tools and guided steps to reduce manual navigation. Preserve exact source identities, explicit status and audience boundaries throughout retrieval and capture.
+- Keep public examples fictional. Write fresh fixtures, screenshots, traces and documentation. Keep real workspaces, people, providers' private identifiers, credentials and local state out of changes.
+- Maintain technical design, setup and handoff guidance in `doc/`. Maintain product scope and acceptance decisions in `prd/`. Preserve useful context and comment on intent or non-obvious tradeoffs.
+- Demonstrate a credible failure at the actual CLI, MCP, persistence or distribution boundary before repairing it. Run the applicable end-to-end evaluation with independent readback. Describe what a test measured and preserve the conditions for a rerun.
+- Update this file when durable contributor conventions change. Put release-specific findings in the appropriate technical document.

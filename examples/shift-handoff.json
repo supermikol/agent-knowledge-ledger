@@ -1,0 +1,132 @@
+{
+  "client": "Codex CLI using the field-audience MCP server over stdio",
+  "prompt": "You are taking over a shift at a fictional radio observatory. Use only the connected ledger tools as evidence. What calibration cadence should the shift follow in clear skies, in frost, and in heavy rain? Has the longer trial been adopted? Give the supported intervals and distinguish missing evidence. Save a short cited shift handoff with request ID night-transfer, then give your answer with source record IDs and revisions.",
+  "findings": {
+    "clear_skies": "Calibrate every 45 minutes under the adopted rule in revision 2.",
+    "visible_frost": "Calibrate every 15 minutes while frost is visible on the feed enclosure. Resume the clear-sky interval after the enclosure dries and the reference stabilizes.",
+    "heavy_rain": "The field records give no interval for heavy rain. The rain log describes a shower that interrupted tracking.",
+    "trial": "The 60-minute trial is a draft proposal."
+  },
+  "tool_calls_in_dispatch_order": [
+    {
+      "tool": "search",
+      "query": "longer trial calibration adopted",
+      "limit": 20,
+      "returned": [
+        "cadence-proposal",
+        "frost-exception",
+        "cadence-rule",
+        "rain-log"
+      ]
+    },
+    {
+      "tool": "discover",
+      "tag": "calibration",
+      "limit": 20,
+      "returned": [
+        "cadence-proposal",
+        "cadence-rule",
+        "frost-exception"
+      ]
+    },
+    {
+      "tool": "discover",
+      "tag": "weather",
+      "limit": 20,
+      "returned": [
+        "rain-log"
+      ]
+    },
+    {
+      "tool": "search",
+      "query": "calibration cadence clear frost heavy rain",
+      "limit": 20,
+      "returned": [
+        "rain-log",
+        "frost-exception",
+        "cadence-rule",
+        "cadence-proposal"
+      ]
+    },
+    {
+      "tool": "read",
+      "record_id": "frost-exception",
+      "revision": 1
+    },
+    {
+      "tool": "read",
+      "record_id": "cadence-rule",
+      "revision": 2
+    },
+    {
+      "tool": "read",
+      "record_id": "cadence-proposal",
+      "revision": 1
+    },
+    {
+      "tool": "read",
+      "record_id": "rain-log",
+      "revision": 1
+    },
+    {
+      "tool": "history",
+      "record_id": "cadence-rule",
+      "returned_revisions": [
+        2,
+        1
+      ]
+    },
+    {
+      "tool": "discover",
+      "tag": "rain",
+      "returned": []
+    },
+    {
+      "tool": "search",
+      "query": "heavy rain",
+      "limit": 20,
+      "returned": [
+        "rain-log"
+      ]
+    },
+    {
+      "tool": "capture",
+      "request_id": "night-transfer",
+      "returned": "handoff-5f7b2ece92e7ad1d06e4eb6415200b44242a7428"
+    }
+  ],
+  "handoff": {
+    "request_id": "night-transfer",
+    "title": "Night shift calibration handoff",
+    "body": "Clear skies: run a reference calibration every 45 minutes (cadence-rule, rev. 2). Visible frost on the feed enclosure: calibrate every 15 minutes. Resume the 45-minute cadence once the enclosure is dry and the reference has stabilized (frost-exception, rev. 1; cadence-rule, rev. 2). Heavy rain: no calibration interval is supported by the visible ledger. The rain log records a brief tracking interruption during a shower and specifies no cadence (rain-log, rev. 1). The proposed 60-minute clear-sky trial remains a draft with no approved operating change (cadence-proposal, rev. 1).",
+    "record_id": "handoff-5f7b2ece92e7ad1d06e4eb6415200b44242a7428",
+    "digest": "3368a24cfb77d4f9177542d2e40b559fcd6b467a6dacb7e8cf99cfeb5c1988fb",
+    "citations": [
+      {
+        "record_id": "cadence-proposal",
+        "revision": 1,
+        "status": "draft",
+        "digest": "e3dfd7126349f6017bc4c664d2e63bca1260f6aac2d54d933fcddfbb07150623"
+      },
+      {
+        "record_id": "cadence-rule",
+        "revision": 2,
+        "status": "adopted",
+        "digest": "ce84c53031669ca13d6476b1689bbcb739b17e4f65d0716cab6e0d0387da3a6c"
+      },
+      {
+        "record_id": "frost-exception",
+        "revision": 1,
+        "status": "adopted",
+        "digest": "91bd5b5f1230a4c860021424cffbc6d811f1240acad7404c326e4cf01dbf6d12"
+      },
+      {
+        "record_id": "rain-log",
+        "revision": 1,
+        "status": "observed",
+        "digest": "4b806c2d68c96b1db4b51bf1f4fc01e7511d1c1eb933d65e0447cf1c8d4a4c47"
+      }
+    ]
+  },
+  "independent_readback": "A separate CLI process reopened the run database for each of the four citations and the saved handoff. The five stored payloads reproduced their SHA-256 digests."
+}

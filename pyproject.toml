@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-knowledge-ledger"
+version = "0.1.0"
+description = "Evidence-backed team memory for AI agents, with a local SQLite ledger and MCP tools"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+readme = "README.md"
+authors = [{name = "supermikol"}]
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.26,<2"]
+
+[project.scripts]
+knowledge-ledger = "knowledge_ledger.cli:main"
+
+[tool.setuptools]
+packages = ["knowledge_ledger"]
+
+[tool.setuptools.package-data]
+knowledge_ledger = ["data/*.json"]

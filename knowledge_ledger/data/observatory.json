@@ -1,0 +1,37 @@
+[
+  {
+    "record_id": "cadence-rule", "revision": 1, "audience": "field", "kind": "decision", "status": "adopted",
+    "title": "Clear-sky calibration cadence", "source": "Array operations register, entry 04", "tags": ["calibration", "clear-sky"],
+    "body": "Run a reference calibration every 30 minutes during clear-sky observations. This interval was adopted at commissioning while receiver drift was being characterized."
+  },
+  {
+    "record_id": "cadence-rule", "revision": 2, "audience": "field", "kind": "decision", "status": "adopted",
+    "title": "Clear-sky calibration cadence", "source": "Array operations register, entry 11", "tags": ["calibration", "clear-sky"],
+    "body": "Run a reference calibration every 45 minutes during clear-sky observations. A repeatability study found the reference stable across that interval. This decision replaces the commissioning interval. A separate operating decision covers frost."
+  },
+  {
+    "record_id": "frost-exception", "revision": 1, "audience": "field", "kind": "exception", "status": "adopted",
+    "title": "Calibration when frost forms", "source": "Cold-weather operations register, entry 08", "tags": ["calibration", "frost"],
+    "body": "When frost is visible on the feed enclosure, shorten the calibration cadence to 15 minutes. Resume the clear-sky interval once the enclosure is dry and the reference has stabilized."
+  },
+  {
+    "record_id": "cadence-proposal", "revision": 1, "audience": "field", "kind": "proposal", "status": "draft",
+    "title": "Draft cadence change for calibration", "source": "Methods notebook, proposal 19", "tags": ["calibration", "trial"],
+    "body": "Trial proposal: extend the clear-sky calibration cadence to 60 minutes to recover observing time. The methods group has requested a comparison run. No operating change has been approved."
+  },
+  {
+    "record_id": "receiver-notes", "revision": 1, "audience": "review", "kind": "observation", "status": "observed",
+    "title": "Receiver cadence comparison", "source": "Instrument review notebook, entry 07", "tags": ["calibration", "instrument-review"],
+    "body": "Cadence comparison from the quartz receiver bench. The cadence channel showed a cadence shift at startup. This single bench run is provisional and has no authority over the operating schedule."
+  },
+  {
+    "record_id": "clock-check", "revision": 1, "audience": "field", "kind": "decision", "status": "adopted",
+    "title": "Clock verification before tracking", "source": "Timing register, entry 03", "tags": ["timing"],
+    "body": "Compare the timing beacon against the station clock at the start of each tracking session. Escalate any disagreement to the timekeeper before collecting observations."
+  },
+  {
+    "record_id": "rain-log", "revision": 1, "audience": "field", "kind": "observation", "status": "observed",
+    "title": "Rain interrupted one tracking session", "source": "Night log, entry 06", "tags": ["weather"],
+    "body": "Tracking stopped briefly during a rain shower. The log captures the interruption and gives no calibration interval for rain."
+  }
+]

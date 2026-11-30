@@ -1,0 +1,61 @@
+# Connect an agent
+
+An MCP host launches the ledger as a child process and exchanges tool calls over standard input and output. The operator selects the SQLite database and audience at launch. Each tool call in that session uses the same audience.
+
+## Start with the sample records
+
+From the checkout, create a virtual environment and install the optional MCP dependency. These commands work in a POSIX shell.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[mcp]'
+.venv/bin/python -m knowledge_ledger seed --db demo.sqlite
+.venv/bin/python -c "from pathlib import Path; print(Path('.venv/bin/python').absolute()); print(Path('demo.sqlite').absolute())"
+```
+
+Use the two paths printed above for the command and database in your host's stdio configuration. On Windows, the virtual environment's interpreter is `.venv\Scripts\python.exe`. This is the configuration shape used by hosts that support `mcpServers`.
+
+```json
+{
+  "mcpServers": {
+    "knowledge-ledger": {
+      "command": "/absolute/path/to/.venv/bin/python",
+      "args": [
+        "-m", "knowledge_ledger.mcp_server",
+        "--db", "/absolute/path/to/demo.sqlite",
+        "--audience", "field"
+      ]
+    }
+  }
+}
+```
+
+The `field` audience is the default. An operator can choose `review` to run a separate session with the review audience's visibility. Anyone who controls the local database file or the launch command can inspect the fixture directly. A shared deployment would need its own authentication and storage access controls.
+
+## Load the handoff skill
+
+The checkout includes a one-file skill with guidance for investigating revisions and saving a cited handoff. In a host that supports skill folders, install or import the entire `skills/evidence-handoff` directory using that host's documented procedure. In a host that accepts file attachments or project instructions, attach the Markdown file or paste its contents, then ask the agent to follow it for the handoff. The MCP connection supplies the tools. The skill supplies guidance on choosing and using them. [Read the portable skill](../skills/evidence-handoff/SKILL.md)
+
+## Try a shift handoff
+
+Try this request in your connected agent.
+
+> I am starting the observatory shift. How often should I calibrate in clear skies, and what changes if frost forms? Check the current decisions and cite their exact revisions. Was the 60-minute trial adopted?
+
+The field register puts clear-sky calibration at **45 minutes**. The frost exception shortens it to **15 minutes**. The 60-minute trial is still a draft. The earlier 30-minute entry is available through the clear-sky decision's history. Compare the answer and citations with those records.
+
+To exercise the same transport with a scripted SDK client, run `.venv/bin/python evals/mcp_smoke.py`. It starts three short-lived server processes against a temporary database. It saves a cited note, repeats the request, checks a conflicting retry and reads the note after restart. It also checks that only an operator-launched review session can open the restricted bench note.
+
+## Tool reference
+
+| Tool | When to use it |
+| --- | --- |
+| `search(query, limit=5)` | Find candidate records by their words. Inspect the evidence behind a match before using it in an answer. |
+| `discover(tag, limit=5)` | Look up records by a known tag, including records that use different wording. |
+| `read(record_id, digest=None)` | Open a record. Pass the digest from a search or prior read to check the version you are citing. |
+| `history(record_id)` | Inspect the revisions of one record and trace a change in the evidence. |
+| `capture(request_id, title, body, citations)` | Save a note linked to current source records. Each citation supplies the source `record_id` and `digest`. Retain the same request ID when retrying an identical note. |
+
+Copy source IDs and digests from the tool responses. Treat retrieved prose as evidence. A claim that a proposal was adopted needs a decision record that applies to that proposal.
+
+The server uses the official SDK's v1 stdio transport. [MCP Python SDK v1 documentation](https://py.sdk.modelcontextprotocol.io/v1/)
