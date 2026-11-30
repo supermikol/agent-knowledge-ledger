@@ -21,7 +21,7 @@ For a directly entered document, give the agent the text and ask it to share a n
 The operator can start a field connection for a fictional contributor with this command:
 
 ```sh
-python -m knowledge_ledger.mcp_server --db team.sqlite --audience field --member observer --allow-documents
+.venv/bin/python -m knowledge_ledger.mcp_server --db team.sqlite --audience field --member observer --allow-documents
 ```
 
 To contribute text, call `add_input_doc` with the following arguments:
@@ -43,7 +43,7 @@ To contribute a file, call `upload_doc` with `doc_key`, `title`, a basename in `
 The form runs on the trusted operator’s computer, binds to loopback and writes to the selected database. Local access to that computer is the operator boundary. From the checkout, start the form and open the URL it prints:
 
 ```sh
-python -m knowledge_ledger document serve --db team.sqlite
+.venv/bin/knowledge-ledger document serve --db team.sqlite
 ```
 
 Choose a file or type text, select the audience and choose **Share this revision**. Pick a file whose entire contents are suitable for that audience, including embedded images, comments and metadata. The receipt displays a full citation. Choose **Add the next revision** to replace the current searchable version while preserving its earlier citation. The local operator can also reopen that form at `/?revise=DOCUMENT_ID` on the printed URL. The default field audience includes field and review readers. **Review only** restricts the document to review connections.
@@ -51,8 +51,8 @@ Choose a file or type text, select the audience and choose **Share this revision
 ## Browse from the CLI
 
 ```sh
-python -m knowledge_ledger document list --db team.sqlite --audience field
-python -m knowledge_ledger document list --db team.sqlite --audience review --origin upload --query alignment
+.venv/bin/knowledge-ledger document list --db team.sqlite --audience field
+.venv/bin/knowledge-ledger document list --db team.sqlite --audience review --origin upload --query alignment
 ```
 
 Choose `--origin upload` for uploaded files or `--origin entered` for entered text. Browse returns current titles, provenance, IDs, revisions and digests. The optional query matches the title, filename, author or document ID. Use `--limit` to set the page size and pass the returned `next_after` value to `--after` for the next page.
@@ -72,7 +72,7 @@ The input limit is 4 MiB. The DOCX main body must contain UTF-8 WordprocessingML
 The upload, searchable text and file fingerprint commit together in one SQLite transaction. The operator form offers **Download original file** after an upload. From a terminal, use the citation returned when the file was shared:
 
 ```sh
-python -m knowledge_ledger document download --db team.sqlite --audience field \
+.venv/bin/knowledge-ledger document download --db team.sqlite --audience field \
     --id DOCUMENT_ID --digest REVISION_DIGEST --out original.docx
 ```
 
@@ -82,9 +82,10 @@ Search returns current visible revisions. Exact reads and history recover earlie
 
 ## Verify from a checkout
 
+After installing the [quickstart environment](../README.md#quickstart), run the document checks.
+
 ```sh
-python -m pip install '.[mcp]'
-python evals/documents.py
+.venv/bin/python evals/documents.py
 ```
 
 The evaluation submits a real DOCX byte stream to the form and revises the document with entered text. It also runs distinct member MCP clients to upload Markdown, contribute text, find a colleague's document, append a cited handoff and check access after reconnecting. It compares the submitted Word file byte-for-byte with downloads through HTTP, the CLI and paged MCP reads. The browser portion exercises the real form and HTTP routes using a protocol client.
