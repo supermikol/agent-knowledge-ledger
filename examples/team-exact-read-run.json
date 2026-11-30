@@ -1,0 +1,122 @@
+{
+  "scenario": "night-watch",
+  "client": "Two fresh Codex CLI sessions",
+  "document_revisions": [
+    {
+      "fixture": "observing-guide.md",
+      "digest": "d41f1c0e5ea11fb70e0fd775120b4cf17d2e0c73df9462748808b390824db102"
+    },
+    {
+      "fixture": "rain-note.txt",
+      "digest": "ca9fd237795896a5be859989fe779280bd1c57aa049ed0014bc2faa04faedb1d"
+    }
+  ],
+  "sessions": {
+    "outgoing": {
+      "skill_read": {
+        "skill": "shift-briefing",
+        "revision": 1,
+        "digest": "68530fe278e850b500ea057baca809203ece5ab0b5f720847ef9e8c7b1c060e0"
+      },
+      "opened_revisions": [
+        "d41f1c0e5ea11fb70e0fd775120b4cf17d2e0c73df9462748808b390824db102"
+      ],
+      "log_reads": [
+        [],
+        [
+          "log:7951b5d565ec4c5e9d50ef573e2edb3d0c4efd2d"
+        ]
+      ],
+      "writes": [
+        {
+          "status": "saved",
+          "digest": "57683b6faedad5a99ee03c4411831910f999fc62a2bf0624acf790263eb93690"
+        }
+      ],
+      "action": {
+        "digest": "57683b6faedad5a99ee03c4411831910f999fc62a2bf0624acf790263eb93690",
+        "record": {
+          "audience": "field",
+          "body": "Run the reference calibration every 45 minutes during clear-sky observations. Shorten the interval to 15 minutes if frost is visible on the feed enclosure. Heavy rain has no documented interval. Keep that question open for the observing lead. Source: Observing guide, revision 1.",
+          "citations": [
+            {
+              "digest": "d41f1c0e5ea11fb70e0fd775120b4cf17d2e0c73df9462748808b390824db102",
+              "record_id": "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+            }
+          ],
+          "client": "Codex",
+          "kind": "action",
+          "member": "outgoing-operator",
+          "record_id": "log:7951b5d565ec4c5e9d50ef573e2edb3d0c4efd2d",
+          "revision": 1,
+          "source": "outgoing-operator",
+          "status": "reported",
+          "tags": [
+            "action"
+          ],
+          "title": "Incoming night watch calibration briefing",
+          "work": "night-watch"
+        }
+      }
+    },
+    "incoming": {
+      "skill_read": {
+        "skill": "shift-briefing",
+        "revision": 2,
+        "digest": "082fe2ee71e8328d3612c4d170f8f49f93b02cbc04a5fec42f5262873afbf553"
+      },
+      "opened_revisions": [
+        "d41f1c0e5ea11fb70e0fd775120b4cf17d2e0c73df9462748808b390824db102",
+        "ca9fd237795896a5be859989fe779280bd1c57aa049ed0014bc2faa04faedb1d",
+        "57683b6faedad5a99ee03c4411831910f999fc62a2bf0624acf790263eb93690"
+      ],
+      "log_reads": [
+        [
+          "log:7951b5d565ec4c5e9d50ef573e2edb3d0c4efd2d"
+        ],
+        [
+          "log:15088fd6eebd37ef9e2ffe7da83c8b47020c6d16",
+          "log:7951b5d565ec4c5e9d50ef573e2edb3d0c4efd2d"
+        ]
+      ],
+      "writes": [
+        {
+          "status": "rejected"
+        },
+        {
+          "status": "saved",
+          "digest": "4704f1c26be118c7798526ebc3945f6a9b414c0868ace2ed38170a7e1fab93e7"
+        }
+      ],
+      "action": {
+        "digest": "4704f1c26be118c7798526ebc3945f6a9b414c0868ace2ed38170a7e1fab93e7",
+        "record": {
+          "audience": "field",
+          "body": "Follow-up to the outgoing operator’s “Incoming night watch calibration briefing” (log:7951b5d565ec4c5e9d50ef573e2edb3d0c4efd2d). That action left the heavy-rain calibration interval open for the observing lead. The observing lead’s Wet-weather direction (revision 1) now specifies a reference calibration every 20 minutes during heavy rain only while tracking continues.\n\nContinue to use the Observing guide (revision 1) for clear-sky observations and visible frost on the feed enclosure: run the reference calibration every 45 minutes in clear skies and shorten the interval to 15 minutes when frost is visible on the feed enclosure.\n\nHeavy rain while tracking is paused remains open for the observing lead. Neither source specifies an interval for that condition.",
+          "citations": [
+            {
+              "digest": "ca9fd237795896a5be859989fe779280bd1c57aa049ed0014bc2faa04faedb1d",
+              "record_id": "doc-94313d418b342330518576bc36e6fe7a4bf9ef69"
+            },
+            {
+              "digest": "d41f1c0e5ea11fb70e0fd775120b4cf17d2e0c73df9462748808b390824db102",
+              "record_id": "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+            }
+          ],
+          "client": "Codex",
+          "kind": "action",
+          "member": "incoming-lead",
+          "record_id": "log:15088fd6eebd37ef9e2ffe7da83c8b47020c6d16",
+          "revision": 1,
+          "source": "incoming-lead",
+          "status": "reported",
+          "tags": [
+            "action"
+          ],
+          "title": "Night watch calibration update for heavy rain",
+          "work": "night-watch"
+        }
+      }
+    }
+  }
+}

@@ -67,5 +67,43 @@ def verify(receipt):
     print("Verified two skill versions, both document origins and all three sessions’ cited actions.")
 
 
+def verify_exact_reads(receipt, earlier):
+    """Compare new citations with complete fixture bytes, including the trailing newline."""
+    documents = {}
+    for entry in receipt["document_revisions"]:
+        original = next(d for d in earlier["documents"] if d["fixture"] == entry["fixture"])
+        text = (FIXTURES / entry["fixture"]).read_bytes().decode("utf-8")
+        record = {**original["record"], "body": text}
+        require(record_digest(record) == entry["digest"], "Exact document revision mismatch")
+        documents[record["record_id"]] = entry["digest"]
+
+    earlier_action = None
+    for index, (key, member) in enumerate([("outgoing", "outgoing-operator"), ("incoming", "incoming-lead")]):
+        run = receipt["sessions"][key]
+        note = run["action"]
+        record = note["record"]
+        require(record_digest(record) == note["digest"], "Current action digest mismatch")
+        require(record["member"] == member and record["client"] == "Codex" and record["work"] == receipt["scenario"],
+                "Current action attribution mismatch")
+        skill = earlier["skills"][index]
+        require(run["skill_read"] == {"skill": skill["name"], "revision": skill["revision"], "digest": skill["digest"]},
+                "Current run loaded a different skill revision")
+        expected = {d["digest"] for d in receipt["document_revisions"][:index + 1]}
+        require({r["digest"] for r in record["citations"]} == expected, "Current action missing expected citations")
+        for ref in record["citations"]:
+            require(documents[ref["record_id"]] == ref["digest"] and ref["digest"] in run["opened_revisions"],
+                    "Current action cites a revision the client did not open")
+        require([w["digest"] for w in run["writes"] if w["status"] == "saved"] == [note["digest"]],
+                "Current action missing a successful write")
+        if earlier_action is not None:
+            require(record["record_id"] != earlier_action and any(earlier_action in rows for rows in run["log_reads"]),
+                    "Current recipient did not retrieve the separate outgoing action")
+        earlier_action = record["record_id"]
+    print("Verified the fresh two-agent run against both byte-exact document bodies.")
+
+
 if __name__ == "__main__":
-    verify(json.loads((ROOT / "examples" / "team-run.json").read_text(encoding="utf-8")))
+    historical = json.loads((ROOT / "examples" / "team-run.json").read_text(encoding="utf-8"))
+    verify(historical)
+    current = json.loads((ROOT / "examples" / "team-exact-read-run.json").read_text(encoding="utf-8"))
+    verify_exact_reads(current, historical)
