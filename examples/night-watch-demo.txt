@@ -1,0 +1,36 @@
+night-watch | two scripted MCP clients, no model key
+
+Outgoing shift | outgoing-operator uses shift-briefing v1
+  Logged after opening the uploaded guide
+  Reviewed the guide. Clear skies use 45 minutes and visible frost uses 15. The guide
+  gives no heavy-rain interval.
+
+Incoming shift | incoming-lead picks up night-watch
+  Recovered outgoing-operator’s action “Heavy-rain interval still open” from the shared
+  log.
+
+Shared docs opened by the incoming lead
+  Uploaded file | Night observing guide v1 [012daf7b51]
+    During clear-sky observations, run the reference calibration every 45 minutes. If
+    frost is visible on the feed enclosure, shorten the interval to 15 minutes.
+    The guide gives no interval for heavy rain. Leave that question open for the
+    observing lead. A missed reading or a proposed experiment does not change the
+    operating guide.
+  Directly entered text | Wet-weather direction v1 [ad44afed09]
+    During heavy rain, run a reference calibration every 20 minutes only while tracking
+    continues. This direction specifies no interval while tracking is paused. Continue
+    to use the observing guide for clear skies and visible frost.
+
+Current team skill | shift-briefing v2
+  The operator published this revision between shifts. The incoming lead read it on the
+  same connection.
+  Open the current documents. For each operating instruction, state the condition under
+  which it applies and which conditions the source leaves unspecified.
+
+Action added by incoming-lead and reopened by outgoing-operator
+  The observing guide still sets 45 minutes for clear skies and 15 for visible frost.
+  The observing lead’s wet-weather direction answers the previous shift’s question.
+  During heavy rain, run a reference calibration every 20 minutes only while tracking
+  continues. This direction specifies no interval while tracking is paused.
+  Cites Wet-weather direction v1 [ad44afed09]
+  Cites Night observing guide v1 [012daf7b51]

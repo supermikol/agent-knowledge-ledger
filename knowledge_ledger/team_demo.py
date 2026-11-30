@@ -9,6 +9,7 @@ from importlib.util import find_spec
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from textwrap import fill
 
 from .catalog import Catalog
 from .store import Ledger
@@ -72,33 +73,66 @@ async def team_journey(db):
         update = catalog.publish(data.joinpath("shift-briefing-v2.md").read_text(encoding="utf-8"), 2)
         note = await call(receiver, "add_input_doc", doc_key="wet-weather", title="Wet-weather direction",
                           text=data.joinpath("rain-note.txt").read_text(encoding="utf-8"), tags=["calibration"])
-        method = await current_procedure(receiver)
-        if method["revision"] != 2 or method["digest"] != update["digest"] or "condition" not in method["content"]:
-            raise ValueError("the open agent connection did not get the revised procedure")
-
         actions = await call(receiver, "list_actions", work=work)
         outgoing = actions["items"][0]
+        if pin(outgoing) != pin(initial) or outgoing["member"] != "outgoing-operator":
+            raise ValueError("the incoming lead did not recover the outgoing operator's action")
         sources = await call(receiver, "discover", tag="calibration")
         readbacks = [await call(receiver, "read", **pin(hit)) for hit in sources["items"]]
         originals = {record["document"]["origin"]: record for record in readbacks}
-        if (pin(outgoing) != pin(initial) or outgoing["member"] != "outgoing-operator"
-                or pin(originals["upload"]) != pin(guide) or pin(originals["entered"]) != pin(note)):
-            raise ValueError("the second agent failed to recover the first contribution and both original documents")
-        instruction = "During heavy rain, run a reference calibration every 20 minutes only while tracking continues."
-        if instruction not in originals["entered"]["body"]:
-            raise ValueError("entered direction does not support the expected instruction")
-        result = await call(receiver, "log_action", work=work, request_id="incoming-brief",
-                            title="Wet-weather question resolved", body=instruction,
-                            citations=[pin(originals["upload"]), pin(originals["entered"])])
-        final = await call(sender, "list_actions", work=work)
-        if [pin(item) for item in final["items"]] != [pin(result), pin(initial)] or result["member"] != "incoming-lead":
-            raise ValueError("both contributions must be visible in the same work log")
+        if pin(originals["upload"]) != pin(guide) or pin(originals["entered"]) != pin(note):
+            raise ValueError("the incoming lead did not open both shared document revisions")
+        method = await current_procedure(receiver)
+        if method["revision"] != 2 or method["digest"] != update["digest"]:
+            raise ValueError("the open agent connection did not get the revised procedure")
+        step = next((line.removeprefix("2. ") for line in method["content"].splitlines()
+                     if line.startswith("2. ") and "leaves unspecified" in line), None)
+        if not step:
+            raise ValueError("the revised skill must explain how to report the limits of a source")
 
-    return {"work": work, "published_skills": [first, update], "documents": [
-        {"title": guide["title"], "origin": "upload", **pin(guide)},
-        {"title": originals["entered"]["title"], "origin": "entered", **pin(note)}],
-        "actions": [{"member": item["member"], "title": item["title"], "body": item["body"], **pin(item)}
-                    for item in reversed(final["items"])]}
+        clear_and_frost = ("During clear-sky observations, run the reference calibration every 45 minutes. "
+                           "If frost is visible on the feed enclosure, shorten the interval to 15 minutes.")
+        wet_weather = ("During heavy rain, run a reference calibration every 20 minutes only while tracking continues. "
+                       "This direction specifies no interval while tracking is paused.")
+        if clear_and_frost not in originals["upload"]["body"] or wet_weather not in originals["entered"]["body"]:
+            raise ValueError("the two documents must support the conditions and limits in the scripted handoff")
+        cited = [pin(originals["upload"]), pin(originals["entered"])]
+        result = await call(receiver, "log_action", work=work, request_id="incoming-brief",
+                            title="Rain interval confirmed while tracking continues",
+                            body=("The observing guide still sets 45 minutes for clear skies and 15 for visible frost. "
+                                  "The observing lead’s wet-weather direction answers the previous shift’s question. "
+                                  + wet_weather), citations=cited)
+        final = await call(sender, "list_actions", work=work)
+        if [pin(item) for item in final["items"]] != [pin(result), pin(initial)]:
+            raise ValueError("the outgoing operator could not reopen both contributions in the work log")
+        incoming = final["items"][0]
+        if incoming["member"] != "incoming-lead" or wet_weather not in incoming["body"]:
+            raise ValueError("the follow-up must retain its author and the limit while tracking is paused")
+        if (outgoing["citations"] != [pin(guide)] or len(incoming["citations"]) != len(cited)
+                or any(ref not in incoming["citations"] for ref in cited)):
+            raise ValueError("the actions must cite the exact document revisions read by each teammate")
+
+    documents = []
+    for origin in ("upload", "entered"):
+        record = originals[origin]
+        documents.append({"title": record["title"], "origin": origin, "revision": record["revision"],
+                          "body": record["body"], **pin(record)})
+    return {
+        "work": work,
+        "published_skills": [first, update],
+        "documents": documents,
+        "actions": [{key: item[key] for key in ("member", "client", "title", "body", "record_id", "digest", "citations")}
+                    for item in reversed(final["items"])],
+        "incoming_read": {
+            "prior_action": {"member": outgoing["member"], "title": outgoing["title"], **pin(outgoing)},
+            "skill": {"skill_id": method["skill_id"], "revision": method["revision"], "digest": method["digest"],
+                      "instruction": step},
+        },
+    }
+
+
+def print_paragraph(text, indent="  "):
+    print(fill(text, width=88, initial_indent=indent, subsequent_indent=indent))
 
 
 def run_demo(as_json=False):
@@ -109,11 +143,27 @@ def run_demo(as_json=False):
     if as_json:
         print(json.dumps(report, indent=2))
         return
-    print("Two teammates · one shared workspace · scripted MCP walkthrough\n")
-    print("The outgoing operator loads shift-briefing v1 and uploads the observing guide.")
-    print("  Action log —", report["actions"][0]["body"])
-    print("\nThe operator publishes shift-briefing v2. Its new step asks for the limits of each instruction.")
-    print("The incoming lead enters the new wet-weather direction, opens both docs and the prior action,")
-    print("and uses the current procedure on the same connection.")
-    print("  Action log —", report["actions"][1]["body"])
-    print("\nVerified two separately attributed actions, two document origins and two published skill revisions.")
+    first, second = report["actions"]
+    prior = report["incoming_read"]["prior_action"]
+    skill = report["incoming_read"]["skill"]
+    print(f"{report['work']} | two scripted MCP clients, no model key\n")
+    print(f"Outgoing shift | {first['member']} uses shift-briefing v{report['published_skills'][0]['revision']}")
+    print("  Logged after opening the uploaded guide")
+    print_paragraph(first["body"])
+    print(f"\nIncoming shift | {second['member']} picks up {report['work']}")
+    print_paragraph(f"Recovered {prior['member']}’s action “{prior['title']}” from the shared log.")
+    print("\nShared docs opened by the incoming lead")
+    for doc in report["documents"]:
+        source_type = "Uploaded file" if doc["origin"] == "upload" else "Directly entered text"
+        print(f"  {source_type} | {doc['title']} v{doc['revision']} [{doc['digest'][:10]}]")
+        for paragraph in doc["body"].strip().split("\n\n")[1:]:
+            print_paragraph(paragraph, indent="    ")
+    print(f"\nCurrent team skill | {skill['skill_id']} v{skill['revision']}")
+    print_paragraph("The operator published this revision between shifts. The incoming lead read it on the same connection.")
+    print_paragraph(skill["instruction"])
+    print(f"\nAction added by {second['member']} and reopened by {first['member']}")
+    print_paragraph(second["body"])
+    documents_by_id = {doc["record_id"]: doc for doc in report["documents"]}
+    for citation in second["citations"]:
+        doc = documents_by_id[citation["record_id"]]
+        print(f"  Cites {doc['title']} v{doc['revision']} [{citation['digest'][:10]}]")

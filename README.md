@@ -2,15 +2,27 @@
 
 [![Verify](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml/badge.svg)](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml) · [MIT](LICENSE)
 
-A self-hosted **shared knowledge workspace for teammates who use different AI assistants**. I built it so one person's agent can pick up another person's work, check the evidence, and follow the procedure the team uses today. A teammate can start a fresh chat without forwarding the previous conversation.
+I built Agent Knowledge Ledger so **one teammate’s AI assistant can pick up work another teammate started**. Each person uses their own agent and chat. A shared, self-hosted workspace gives both agents access to the action log, the original documents, and the team’s current procedures through the Model Context Protocol (MCP).
 
-| What the team shares | What it lets your agent do |
+[See the demo output without installing anything](examples/night-watch-demo.txt) · [Run it locally](#quickstart) · [Connect two teammates](doc/team-quickstart.md)
+
+## One handoff, two agents
+
+At a fictional observatory, the outgoing operator shares the observing guide and asks their agent to brief the next shift. The agent logs the guide’s instructions to calibrate every 45 minutes in clear skies and every 15 minutes when frost is visible. It leaves the heavy-rain interval open. Between shifts, the observing lead supplies a new direction and the team publishes a revised briefing skill.
+
+The incoming teammate opens a fresh chat and asks their own agent to pick up `night-watch`. It can answer without seeing the outgoing chat.
+
+| What the incoming agent opens | How it uses it |
 | --- | --- |
-| **Shared action logs** | Recover what a colleague tried, what they found, and what they left open. Add a separately attributed update to the same work. |
-| **A shared docs base** | Search both **uploaded documents** (text, Markdown or Word) and **input documents** (text typed or pasted directly). Open and cite the exact revision behind a claim. |
-| **Shared skills** | Install the team plugin once. Discover a published procedure in the shared catalog and load its current instructions. A teammate can pick up a newly published revision through their existing connection. |
+| **Shared action log** | Finds the outgoing operator’s entry and recovers the question they left open. How often should the team calibrate in heavy rain? |
+| **Shared docs base** | Checks the **uploaded** observing guide, then the lead’s **input document** (a note entered directly). The note supplies a 20-minute interval during heavy rain **only while tracking continues**. |
+| **Current team skill** | Loads revision 2 of `shift-briefing` from the shared catalog. The skill asks for the conditions each source covers and the ones it leaves open. The agent records a separate update, cites both documents, and flags paused tracking as unresolved. |
 
-The docs base is the source library inside the workspace. An action log records what happened on a piece of work. A skill tells an agent how the team does that work. Each has its own authorship and meaning, and both teammates reach all three through the Model Context Protocol (MCP).
+In a run with two fresh Codex sessions, the incoming agent’s first attempt to save its update failed because a citation was invalid. It corrected the citations and pinned both document revisions. Its saved update ends with the question the next shift still needs to resolve.
+
+> Heavy rain while tracking is paused remains open for the observing lead. Neither source specifies an interval for that condition.
+
+The recorded run includes the agents’ source reads, skill revisions, and saved actions. A guided Apple Foundation Models client tried the same handoff. Its saved update and its source-attribution error are included in the case study. [Read the live model results](doc/team-demo-evidence.md) · [Inspect the two-Codex receipt](examples/team-exact-read-run.json)
 
 ## Quickstart
 
@@ -24,9 +36,9 @@ python3 -m venv .venv
 .venv/bin/knowledge-ledger team-demo
 ```
 
-The demo uses two scripted MCP clients and a temporary database. It runs offline after installation and needs no model key. The outgoing operator uploads an observing guide, loads the shift-briefing skill and logs a question the guide leaves open. The incoming lead enters a new wet-weather direction, reads the original action and both source documents, and uses the revised skill to leave a separate answer. Each entry records the contributing member, client and exact document citations.
+The command runs the handoff offline after installation, using two scripted clients over real MCP connections and a temporary database. It prints the action the incoming client recovered, the two sources it opened, the skill revision it used, and the update both teammates can read. No model key is needed. Add `--json` to inspect the full revision digests and citations.
 
-To see what actual models did with the same scenario, read the [two-agent run](doc/team-demo-evidence.md). To try it with your own agents, follow the [two-teammate walkthrough](doc/team-quickstart.md).
+To run the scenario with your own assistants, give each teammate a connection to the same ledger and follow the two prompts in the walkthrough. [Use your own two agents](doc/team-quickstart.md)
 
 ## Use it with your team
 
