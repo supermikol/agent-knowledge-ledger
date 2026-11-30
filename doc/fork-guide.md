@@ -1,6 +1,8 @@
 # Put your own corpus in a fork
 
-The operator owns source records. The agent queries them and records cited conclusions. For a first fork, leave the observatory fixture intact so its acceptance checks still have their reference corpus. Import your own sources into a separate SQLite file.
+For normal team documents, use the upload/paste form or your connected agent. [Shared docs base](shared-docs.md)
+
+For structured decisions and their approval status, the operator owns the source records described below. The agent queries them and records cited conclusions. For a first fork, leave the observatory fixture intact so its acceptance checks still have their reference corpus. Import your own sources into a separate SQLite file.
 
 ## Import the first decision
 

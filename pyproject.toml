@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-knowledge-ledger"
-version = "0.1.1"
-description = "Shared team memory for people working across AI assistants, with cited handoffs over MCP"
+version = "0.2.0"
+description = "A shared knowledge workspace for AI agents: work action logs, uploaded and entered documents, and a versioned skill catalog"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
 readme = "README.md"
 authors = [{name = "supermikol"}]
-dependencies = []
+dependencies = ["PyYAML>=6.0.2,<7"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -27,4 +27,4 @@ knowledge-ledger = "knowledge_ledger.cli:main"
 packages = ["knowledge_ledger"]
 
 [tool.setuptools.package-data]
-knowledge_ledger = ["data/*.json"]
+knowledge_ledger = ["data/*.json", "data/team/*.md", "data/team/*.txt"]

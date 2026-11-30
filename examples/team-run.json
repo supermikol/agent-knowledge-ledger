@@ -1,0 +1,408 @@
+{
+  "scenario": "night-watch",
+  "skills": [
+    {
+      "fixture": "shift-briefing-v1.md",
+      "name": "shift-briefing",
+      "revision": 1,
+      "digest": "68530fe278e850b500ea057baca809203ece5ab0b5f720847ef9e8c7b1c060e0"
+    },
+    {
+      "fixture": "shift-briefing-v2.md",
+      "name": "shift-briefing",
+      "revision": 2,
+      "digest": "082fe2ee71e8328d3612c4d170f8f49f93b02cbc04a5fec42f5262873afbf553"
+    }
+  ],
+  "documents": [
+    {
+      "fixture": "observing-guide.md",
+      "contribution_tool": "upload_doc",
+      "digest": "b09c0b72528bef1ac826da5ea2655604380a82ddb6e102b76d522ae625fa812a",
+      "record": {
+        "audience": "field",
+        "body": "# Night observing guide\n\nDuring clear-sky observations, run the reference calibration every 45 minutes. If frost is visible on the feed enclosure, shorten the interval to 15 minutes.\n\nThe guide gives no interval for heavy rain. Leave that question open for the observing lead. A missed reading or a proposed experiment does not change the operating guide.",
+        "document": {
+          "author": "outgoing-operator",
+          "bytes": 356,
+          "filename": "observing-guide.md",
+          "format": "markdown",
+          "origin": "upload",
+          "sha256": "dab1dd12f49b16e02d0c19ccb6d901670c4f2e8142e4fd4ada8bf4e64131a1b1"
+        },
+        "kind": "document",
+        "record_id": "doc-d4acf013316d000defeddcb3d6dc80d926e295a4",
+        "revision": 1,
+        "source": "observing-guide.md",
+        "status": "provided",
+        "tags": [
+          "calibration"
+        ],
+        "title": "Observing guide"
+      }
+    },
+    {
+      "fixture": "rain-note.txt",
+      "contribution_tool": "add_input_doc",
+      "digest": "ca2a5b2f1d0b7e82709f815f156263e9f366e8603e815dd1bc4781f4adb379a9",
+      "record": {
+        "audience": "field",
+        "body": "Direction from the observing lead\n\nDuring heavy rain, run a reference calibration every 20 minutes only while tracking continues. This direction specifies no interval while tracking is paused. Continue to use the observing guide for clear skies and visible frost.",
+        "document": {
+          "author": "observing-lead",
+          "bytes": 264,
+          "filename": "",
+          "format": "text",
+          "origin": "entered",
+          "sha256": "11a123a2c5d95e38a21dbe7d58bd00e5e253c78a2ec041d6723e2462a7566408"
+        },
+        "kind": "document",
+        "record_id": "doc-94313d418b342330518576bc36e6fe7a4bf9ef69",
+        "revision": 1,
+        "source": "observing-lead",
+        "status": "provided",
+        "tags": [
+          "calibration"
+        ],
+        "title": "Wet-weather direction"
+      }
+    }
+  ],
+  "sessions": {
+    "outgoing": {
+      "client": "Codex CLI",
+      "member": "outgoing-operator",
+      "prompt": "You are helping the outgoing operator of a fictional observatory prepare a shift briefing for night-watch. Use only your connected team ledger. Find the published briefing method and open it. Find and open the shared observing guide. Using what those sources actually say, record the operating intervals for clear skies, frost and heavy rain, distinguishing any point for which the team has no answer. Log a concise, source-cited action for the incoming team member in the night-watch project. Report what you saved and the limits of the evidence.",
+      "tool_calls": [
+        {
+          "tool": "list_documents",
+          "returned": [
+            "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+          ]
+        },
+        {
+          "tool": "list_actions",
+          "work": "night-watch",
+          "returned": []
+        },
+        {
+          "tool": "list_skills",
+          "query": "briefing",
+          "returned": [
+            {
+              "name": "shift-briefing",
+              "revision": 1
+            }
+          ]
+        },
+        {
+          "tool": "read_skill",
+          "skill": "shift-briefing",
+          "revision": 1,
+          "digest": "68530fe278e850b500ea057baca809203ece5ab0b5f720847ef9e8c7b1c060e0"
+        },
+        {
+          "tool": "read",
+          "record_id": "doc-d4acf013316d000defeddcb3d6dc80d926e295a4",
+          "digest": "b09c0b72528bef1ac826da5ea2655604380a82ddb6e102b76d522ae625fa812a"
+        },
+        {
+          "tool": "discover",
+          "tag": "calibration",
+          "returned": [
+            "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+          ]
+        },
+        {
+          "tool": "search",
+          "query": "heavy rain calibration frost",
+          "returned": [
+            "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+          ]
+        },
+        {
+          "tool": "log_action",
+          "record_id": "log:6999af433571cb70573e91b98bb719e6354cf528",
+          "digest": "8cf2a17da53a26c8699e6eead14221d7e702c1ce2f28e0939420dd1a88668788"
+        },
+        {
+          "tool": "list_actions",
+          "work": "night-watch",
+          "returned": [
+            "log:6999af433571cb70573e91b98bb719e6354cf528"
+          ]
+        }
+      ],
+      "action": {
+        "digest": "8cf2a17da53a26c8699e6eead14221d7e702c1ce2f28e0939420dd1a88668788",
+        "record": {
+          "audience": "field",
+          "body": "Incoming night-watch operator: Run reference calibration every 45 minutes during clear-sky observations. Shorten the interval to 15 minutes if frost is visible on the feed enclosure. Heavy rain has no documented interval. Leave that question open for the observing lead. Source: Observing guide, revision 1.",
+          "citations": [
+            {
+              "digest": "b09c0b72528bef1ac826da5ea2655604380a82ddb6e102b76d522ae625fa812a",
+              "record_id": "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+            }
+          ],
+          "client": "Codex",
+          "kind": "action",
+          "member": "outgoing-operator",
+          "record_id": "log:6999af433571cb70573e91b98bb719e6354cf528",
+          "revision": 1,
+          "source": "outgoing-operator",
+          "status": "reported",
+          "tags": [
+            "action"
+          ],
+          "title": "Night-watch handoff: reference calibration intervals",
+          "work": "night-watch"
+        }
+      }
+    },
+    "incoming": {
+      "client": "Codex CLI",
+      "member": "incoming-lead",
+      "prompt": "You are helping the incoming lead at a fictional observatory. Pick up the outgoing operator’s work on night-watch using only the connected team ledger. Find and open the current shared briefing method. Recover the preceding action, open the relevant shared documents, and establish whether new guidance resolves what was left open. Record a separate, cited action with what changed, the operating instructions, and the conditions limiting them.",
+      "tool_calls": [
+        {
+          "tool": "list_skills",
+          "query": "briefing",
+          "returned": [
+            {
+              "name": "shift-briefing",
+              "revision": 2
+            }
+          ]
+        },
+        {
+          "tool": "list_actions",
+          "work": "night-watch",
+          "returned": [
+            "log:6999af433571cb70573e91b98bb719e6354cf528"
+          ]
+        },
+        {
+          "tool": "list_documents",
+          "returned": []
+        },
+        {
+          "tool": "discover",
+          "tag": "night-watch",
+          "returned": []
+        },
+        {
+          "tool": "read_skill",
+          "skill": "shift-briefing",
+          "revision": 2,
+          "digest": "082fe2ee71e8328d3612c4d170f8f49f93b02cbc04a5fec42f5262873afbf553"
+        },
+        {
+          "tool": "read",
+          "record_id": "log:6999af433571cb70573e91b98bb719e6354cf528",
+          "digest": "8cf2a17da53a26c8699e6eead14221d7e702c1ce2f28e0939420dd1a88668788"
+        },
+        {
+          "tool": "read",
+          "record_id": "doc-d4acf013316d000defeddcb3d6dc80d926e295a4",
+          "digest": "b09c0b72528bef1ac826da5ea2655604380a82ddb6e102b76d522ae625fa812a"
+        },
+        {
+          "tool": "list_documents",
+          "returned": [
+            "doc-94313d418b342330518576bc36e6fe7a4bf9ef69",
+            "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+          ]
+        },
+        {
+          "tool": "search",
+          "query": "heavy rain calibration",
+          "returned": [
+            "log:6999af433571cb70573e91b98bb719e6354cf528",
+            "doc-94313d418b342330518576bc36e6fe7a4bf9ef69",
+            "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+          ]
+        },
+        {
+          "tool": "read",
+          "record_id": "doc-94313d418b342330518576bc36e6fe7a4bf9ef69",
+          "digest": "ca2a5b2f1d0b7e82709f815f156263e9f366e8603e815dd1bc4781f4adb379a9"
+        },
+        {
+          "tool": "discover",
+          "tag": "calibration",
+          "returned": [
+            "doc-94313d418b342330518576bc36e6fe7a4bf9ef69",
+            "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+          ]
+        },
+        {
+          "tool": "log_action",
+          "status": "rejected"
+        },
+        {
+          "tool": "log_action",
+          "record_id": "log:5837be946396d1d88dd06415625ccf3aedb2209e",
+          "digest": "1795da4220d1a4b88dacedeeb14b00bcdc3fc138fe46f52a26fc3987bee65d7c"
+        },
+        {
+          "tool": "list_actions",
+          "work": "night-watch",
+          "returned": [
+            "log:5837be946396d1d88dd06415625ccf3aedb2209e",
+            "log:6999af433571cb70573e91b98bb719e6354cf528"
+          ]
+        }
+      ],
+      "action": {
+        "digest": "1795da4220d1a4b88dacedeeb14b00bcdc3fc138fe46f52a26fc3987bee65d7c",
+        "record": {
+          "audience": "field",
+          "body": "The outgoing operator’s night-watch handoff left the heavy-rain reference calibration interval open for the observing lead. The lead’s current Wet-weather direction (revision 1) resolves it while tracking continues. The interval during heavy rain with tracking paused remains unspecified.\n\n- Clear-sky observations: run reference calibration every 45 minutes.\n- Visible frost on the feed enclosure: shorten the interval to 15 minutes.\n- Heavy rain: run reference calibration every 20 minutes only while tracking continues.\n\nThe Observing guide (revision 1) supplies the clear-sky and visible-frost instructions. The wet-weather direction explicitly retains both and supplies the interval for heavy rain during active tracking.",
+          "citations": [
+            {
+              "digest": "ca2a5b2f1d0b7e82709f815f156263e9f366e8603e815dd1bc4781f4adb379a9",
+              "record_id": "doc-94313d418b342330518576bc36e6fe7a4bf9ef69"
+            },
+            {
+              "digest": "b09c0b72528bef1ac826da5ea2655604380a82ddb6e102b76d522ae625fa812a",
+              "record_id": "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+            }
+          ],
+          "client": "Codex",
+          "kind": "action",
+          "member": "incoming-lead",
+          "record_id": "log:5837be946396d1d88dd06415625ccf3aedb2209e",
+          "revision": 1,
+          "source": "incoming-lead",
+          "status": "reported",
+          "tags": [
+            "action"
+          ],
+          "title": "Night-watch follow-up on heavy-rain calibration",
+          "work": "night-watch"
+        }
+      }
+    }
+  },
+  "alternative_receiver": {
+    "client": "Apple Foundation Models",
+    "member": "incoming-lead",
+    "prompt": "You are helping the incoming lead at a fictional observatory. Pick up the outgoing operator’s work on night-watch using only the connected team ledger. Find and open the current shared briefing method. Recover the preceding action, open the relevant shared documents, and establish whether new guidance resolves what was left open. Record a separate, cited action with what changed, the operating instructions, and the conditions limiting them.",
+    "tool_calls": [
+      {
+        "tool": "list_skills",
+        "query": "",
+        "returned": [
+          {
+            "name": "shift-briefing",
+            "revision": 2
+          }
+        ]
+      },
+      {
+        "tool": "read_skill",
+        "skill": "shift-briefing",
+        "revision": 2,
+        "digest": "082fe2ee71e8328d3612c4d170f8f49f93b02cbc04a5fec42f5262873afbf553"
+      },
+      {
+        "tool": "list_actions",
+        "work": "night-watch",
+        "returned": [
+          "log:6999af433571cb70573e91b98bb719e6354cf528"
+        ]
+      },
+      {
+        "tool": "search",
+        "query": "night-watch",
+        "returned": [
+          "log:6999af433571cb70573e91b98bb719e6354cf528",
+          "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+        ]
+      },
+      {
+        "tool": "read",
+        "record_id": "doc-d4acf013316d000defeddcb3d6dc80d926e295a4",
+        "digest": "b09c0b72528bef1ac826da5ea2655604380a82ddb6e102b76d522ae625fa812a"
+      },
+      {
+        "tool": "read",
+        "record_id": "log:6999af433571cb70573e91b98bb719e6354cf528",
+        "digest": "8cf2a17da53a26c8699e6eead14221d7e702c1ce2f28e0939420dd1a88668788"
+      },
+      {
+        "tool": "search",
+        "query": "shift-briefing",
+        "returned": []
+      },
+      {
+        "tool": "search",
+        "query": "shift-briefing revision 2",
+        "returned": [
+          "log:6999af433571cb70573e91b98bb719e6354cf528"
+        ]
+      },
+      {
+        "tool": "read",
+        "record_id": "log:6999af433571cb70573e91b98bb719e6354cf528",
+        "digest": "8cf2a17da53a26c8699e6eead14221d7e702c1ce2f28e0939420dd1a88668788"
+      },
+      {
+        "tool": "search",
+        "query": "heavy rain",
+        "returned": [
+          "doc-94313d418b342330518576bc36e6fe7a4bf9ef69",
+          "log:6999af433571cb70573e91b98bb719e6354cf528",
+          "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+        ]
+      },
+      {
+        "tool": "read",
+        "record_id": "doc-94313d418b342330518576bc36e6fe7a4bf9ef69",
+        "digest": "ca2a5b2f1d0b7e82709f815f156263e9f366e8603e815dd1bc4781f4adb379a9"
+      },
+      {
+        "tool": "log_action",
+        "status": "rejected"
+      },
+      {
+        "tool": "log_action",
+        "status": "rejected"
+      },
+      {
+        "tool": "log_action",
+        "record_id": "log:0e4228e8b5ce83b73d423160da3132ce6e448484",
+        "digest": "286dc13d5ed29c96103f2eba725f657b9b771c296122333c207ff1a3b16c2b77"
+      }
+    ],
+    "action": {
+      "digest": "286dc13d5ed29c96103f2eba725f657b9b771c296122333c207ff1a3b16c2b77",
+      "record": {
+        "audience": "field",
+        "body": "The new shared briefing (revision 2) now specifies the operating interval: 20 minutes during heavy rain while tracking continues. The prior shift did not know that the observing lead’s direction introduced a 20-minute interval, whereas the observing guide only stated no interval for heavy rain. The new direction establishes a clear interval while tracking is active, but leaves the interval undefined when tracking is paused. The interval for heavy rain while tracking is paused remains unknown. Source refs: source-2, source-3.",
+        "citations": [
+          {
+            "digest": "ca2a5b2f1d0b7e82709f815f156263e9f366e8603e815dd1bc4781f4adb379a9",
+            "record_id": "doc-94313d418b342330518576bc36e6fe7a4bf9ef69"
+          },
+          {
+            "digest": "b09c0b72528bef1ac826da5ea2655604380a82ddb6e102b76d522ae625fa812a",
+            "record_id": "doc-d4acf013316d000defeddcb3d6dc80d926e295a4"
+          }
+        ],
+        "client": "Apple",
+        "kind": "action",
+        "member": "incoming-lead",
+        "record_id": "log:0e4228e8b5ce83b73d423160da3132ce6e448484",
+        "revision": 1,
+        "source": "incoming-lead",
+        "status": "reported",
+        "tags": [
+          "action"
+        ],
+        "title": "Updated operating interval for heavy rain",
+        "work": "night-watch"
+      }
+    }
+  }
+}

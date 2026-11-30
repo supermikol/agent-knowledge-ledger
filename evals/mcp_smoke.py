@@ -12,8 +12,9 @@ from mcp.client.stdio import stdio_client
 
 
 @asynccontextmanager
-async def connect(database, audience=None):
+async def connect(database, audience=None, *, member="local", client_label="MCP"):
     args = ["-m", "knowledge_ledger.mcp_server", "--db", str(database)]
+    args.extend(["--member", member, "--client-label", client_label])
     if audience:
         args.extend(["--audience", audience])
     parameters = StdioServerParameters(
@@ -36,7 +37,8 @@ async def call(client, name, arguments):
 async def exercise(database):
     async with connect(database) as client:
         tools = {tool.name: tool for tool in (await client.list_tools()).tools}
-        assert set(tools) == {"search", "discover", "history", "read", "capture"}
+        assert set(tools) == {"search", "discover", "history", "read", "capture",
+                              "log_action", "list_actions", "list_skills", "read_skill", "list_documents", "read_document_file"}
         assert all("audience" not in tool.inputSchema["properties"] for tool in tools.values())
         denied = await client.call_tool("read", {"record_id": "receiver-notes", "audience": "review"})
         assert denied.isError, "model-supplied arguments must not widen the default field audience"
@@ -75,6 +77,34 @@ async def exercise(database):
         assert "quartz receiver bench" in restricted["body"]
 
 
+async def action_journey(db):
+    async with connect(db, member="outgoing", client_label="first agent") as first, \
+            connect(db, member="incoming", client_label="second agent") as second, \
+            connect(db, "review", member="reviewer") as review:
+        supplied = {"work": "night-watch", "request_id": "shift", "title": "Open question",
+                    "body": "Asked the observing lead for a wet-weather interval."}
+        note = await call(first, "log_action", supplied)
+        assert note["citations"] == [] and note["member"] == "outgoing" and note["client"] == "first agent"
+        replay = await call(first, "log_action", supplied)
+        assert replay["digest"] == note["digest"] and replay["record_id"] == note["record_id"]
+        conflict = await first.call_tool("log_action", {**supplied, "body": "A different account of the shift."})
+        assert conflict.isError
+        forged = await first.call_tool("log_action", {**supplied, "member": "another member",
+                                                      "request_id": "injected-attribution"})
+        if not forged.isError:  # SDKs may ignore unknown arguments.
+            assert forged.structuredContent["member"] == "outgoing"
+        await call(review, "log_action", {**supplied, "work": "separate-work", "body": "Review-room finding."})
+        assert not (await call(second, "list_actions", {"work": "separate-work"}))["items"]
+        assert len((await call(review, "list_actions", {"work": "separate-work"}))["items"]) == 1
+        # Identical request keys from two separately configured members are independent writes.
+        update = await call(second, "log_action", {**supplied, "body": "Checked the timing register."})
+        assert update["member"] == "incoming" and update["record_id"] != note["record_id"]
+        newest = await call(first, "list_actions", {"work": "night-watch", "limit": 1})
+        assert newest["items"][0]["digest"] == update["digest"] and newest["has_more"]
+        older = await call(second, "list_actions", {"work": "night-watch", "before": newest["next_before"]})
+        assert older["items"][-1]["digest"] == note["digest"] and older["items"][-1]["recorded_at"].endswith("Z")
+
+
 def main():
     with tempfile.TemporaryDirectory() as directory:
         database = Path(directory) / "demo.sqlite"
@@ -84,7 +114,8 @@ def main():
             stdout=subprocess.DEVNULL,
         )
         asyncio.run(exercise(database))
-    print("PASS: MCP discovery, audience binding, cited capture, retry, conflict and fresh-process readback")
+        asyncio.run(action_journey(database))
+    print("PASS: MCP discovery, attribution, uncited actions, work pagination, scoped reads and durable writes")
 
 
 if __name__ == "__main__":

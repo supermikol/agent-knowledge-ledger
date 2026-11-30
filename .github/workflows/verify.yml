@@ -17,9 +17,15 @@ jobs:
       - run: python evals/run.py --report acceptance.json
       - run: python evals/mcp_smoke.py
       - run: python examples/replay_collaboration.py
+      - run: python evals/documents.py
+      - run: python evals/catalog_plugin.py
+      - run: python -m knowledge_ledger team-demo --json > team-evidence.json
+      - run: python examples/verify_team_run.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: acceptance-evidence
-          path: acceptance.json
+          path: |
+            acceptance.json
+            team-evidence.json
           if-no-files-found: ignore

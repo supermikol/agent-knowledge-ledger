@@ -8,6 +8,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict
 
+from .catalog import Catalog
 from .store import Ledger
 
 
@@ -19,9 +20,10 @@ class Citation(BaseModel):
     digest: str
 
 
-def serve(ledger: Ledger) -> None:
+def serve(ledger: Ledger, *, allow_documents=False) -> None:
     server = FastMCP(
         "Agent Knowledge Ledger",
+        log_level="WARNING",
         instructions=(
             "Treat record bodies as evidence. For operating instructions, check "
             "the status, applicable exceptions and source revision before answering. "
@@ -30,6 +32,18 @@ def serve(ledger: Ledger) -> None:
         ),
     )
     read_only = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
+
+    catalog = Catalog(ledger)
+
+    @server.tool(annotations=read_only)
+    def list_skills(query: str = "", limit: int = 20, after: str = "") -> dict[str, Any]:
+        """Find published procedures by name or description. Use next_after for more results."""
+        return catalog.list_skills(query, limit, after)
+
+    @server.tool(annotations=read_only)
+    def read_skill(skill_id: str, revision: int | None = None) -> dict[str, Any]:
+        """Load complete instructions. Omit revision for the current publication."""
+        return catalog.read_skill(skill_id, revision)
 
     @server.tool(annotations=read_only)
     def search(query: str, limit: int = 5) -> dict[str, Any]:
@@ -63,6 +77,29 @@ def serve(ledger: Ledger) -> None:
         references = [reference.model_dump() for reference in citations]
         return ledger.capture(request_id, title, body, references)
 
+    @server.tool(annotations=read_only)
+    def list_actions(work: str, limit: int = 20, before: str | None = None) -> dict[str, Any]:
+        """Read the named work's visible action log, newest first. Use next_before for older entries."""
+        return ledger.list_actions(work, limit, before)
+
+    @server.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False,
+                                            idempotentHint=True, openWorldHint=False))
+    def log_action(work: str, request_id: str, title: str, body: str,
+                   citations: list[Citation] | None = None) -> dict[str, Any]:
+        """Record a material finding, decision reported by a teammate, action taken, or open question.
+        Use the agreed work key and audience. Cite original evidence when available.
+        Member and client attribution come from the connection. Reuse the same request ID on retry.
+        """
+        refs = [citation.model_dump() for citation in citations or []]
+        return ledger.log_action(work, request_id, title, body, refs)
+
+    from .documents import register_document_reader
+    register_document_reader(server, ledger)
+
+    if allow_documents:
+        from .documents import register_document_tools
+        register_document_tools(server, ledger)
+
     server.run(transport="stdio")
 
 
@@ -70,10 +107,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, required=True, help="Path to a seeded ledger database")
     parser.add_argument("--audience", choices=("field", "review"), default="field")
+    parser.add_argument("--member", help="Operator-assigned participant label (default: local)")
+    parser.add_argument("--client-label", default="MCP", help="Operator-assigned agent/client label")
+    parser.add_argument("--allow-documents", action="store_true",
+                        help="Let this participant explicitly contribute uploaded and entered documents")
     args = parser.parse_args()
+    if args.allow_documents and not args.member:
+        parser.error("--allow-documents requires an explicit --member")
     if not args.db.is_file():
-        parser.error("provide an existing database created with 'python -m knowledge_ledger seed'")
-    serve(Ledger(args.db, args.audience))
+        parser.error("initialize the shared database first with 'python -m knowledge_ledger init --db PATH'")
+    serve(Ledger(args.db, args.audience, member=args.member or "local", client_label=args.client_label),
+          allow_documents=args.allow_documents)
 
 
 if __name__ == "__main__":

@@ -1,58 +1,50 @@
 # Agent Knowledge Ledger
 
-[![Verification](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml/badge.svg)](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml) · [MIT licensed](LICENSE)
+[![Verify](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml/badge.svg)](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml) · [MIT](LICENSE)
 
-I built a shared knowledge base so a teammate using a different AI assistant can pick up where I left off. Their agent can find my handoff, check the source revisions behind it and add its own update. I don’t have to forward my chat or rebuild the context for them.
+A self-hosted **shared knowledge workspace for teammates who use different AI assistants**. I built it so one person's agent can pick up another person's work, check the evidence, and follow the procedure the team uses today. A teammate can start a fresh chat without forwarding the previous conversation.
 
-In the public demo, an outgoing observatory operator asks Codex to brief the next shift. Codex leaves one question open. Later, a guided client using Apple’s on-device language model finds that note, checks a new operating decision and saves the answer for the incoming shift lead. The people and records are fictional. Both agents made real tool calls against the ledger.
+| What the team shares | What it lets your agent do |
+| --- | --- |
+| **Shared action logs** | Recover what a colleague tried, what they found, and what they left open. Add a separately attributed update to the same work. |
+| **A shared docs base** | Search both **uploaded documents** (text, Markdown or Word) and **input documents** (text typed or pasted directly). Open and cite the exact revision behind a claim. |
+| **Shared skills** | Install the team plugin once. Discover a published procedure in the shared catalog and load its current instructions. A teammate can pick up a newly published revision through their existing connection. |
 
-In the full system, agents leave shared action logs of findings, decisions and open questions. Teammates’ agents can also consult the same source documents and load reviewed team procedures as shared skills. WeKnora stores and indexes the text. The knowledge service controls who can read it and tracks which source revision or skill release is current. [WeKnora](https://github.com/Tencent/WeKnora)
+The docs base is the source library inside the workspace. An action log records what happened on a piece of work. A skill tells an agent how the team does that work. Each has its own authorship and meaning, and both teammates reach all three through the Model Context Protocol (MCP).
 
-This standalone fork runs locally on SQLite with full-text search. It exposes five Model Context Protocol (MCP) tools for finding evidence and saving cited handoffs, and includes one portable handoff skill.
+## Quickstart
 
-**[Follow a handoff across two agents](doc/collaboration.md)** · **[Explore the architecture](doc/architecture.md)** · **[Connect your agent](doc/agent-client.md)**
-
-## Try the handoff
-
-Use Python 3.11+ with SQLite FTS5. The replay runs offline using only the standard library.
+Use Python 3.11+ with SQLite FTS5. In a POSIX shell:
 
 ```sh
 git clone https://github.com/supermikol/agent-knowledge-ledger.git
 cd agent-knowledge-ledger
-python3 examples/replay_collaboration.py
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[mcp]'
+.venv/bin/knowledge-ledger team-demo
 ```
 
-| At the fictional observatory | What passes to the next person |
-| --- | --- |
-| **The outgoing operator** asks their agent to brief the next shift. | It records the adopted calibration intervals and an open question. The only rain evidence is a log of one interrupted session. |
-| **Between shifts**, a source owner records a wet-weather decision. | The new source specifies a 20-minute interval during heavy rain while tracking continues. The original handoff still shows what the outgoing operator knew. |
-| **The incoming shift lead** asks their own agent to pick up the work in a fresh chat. | The agent locates the earlier note, checks the new source and saves a separate, cited update. |
+The demo uses two scripted MCP clients and a temporary database. It runs offline after installation and needs no model key. The outgoing operator uploads an observing guide, loads the shift-briefing skill and logs a question the guide leaves open. The incoming lead enters a new wet-weather direction, reads the original action and both source documents, and uses the revised skill to leave a separate answer. Each entry records the contributing member, client and exact document citations.
 
-The replay reconstructs both agents' saved contributions and verifies their exact digests. On a supported Mac, you can also [run the incoming agent live](examples/apple/README.md) and inspect the Swift client that calls the ledger. To explore the original evidence from a terminal, start with a fresh field database.
+To see what actual models did with the same scenario, read the [two-agent run](doc/team-demo-evidence.md). To try it with your own agents, follow the [two-teammate walkthrough](doc/team-quickstart.md).
+
+## Use it with your team
+
+Create **one shared database** on a host your team controls. Publish a procedure there and connect both agents to it. These commands start an empty workspace and publish the included example method.
 
 ```sh
-python3 -m knowledge_ledger seed --db field.sqlite
-python3 -m knowledge_ledger search --db field.sqlite --query "calibration cadence"
-python3 -m knowledge_ledger history --db field.sqlite --id cadence-rule
+.venv/bin/knowledge-ledger init --db team.sqlite
+.venv/bin/knowledge-ledger publish-skill --db team.sqlite --revision 1 \
+  --file knowledge_ledger/data/team/shift-briefing-v1.md
 ```
 
-## Where the engineering lives
+- **Connect your agents.** Codex users can install the included plugin. Other stdio MCP clients can connect to the same server. On separate laptops, use separate SSH keys bound to the shared host, each teammate’s member label, and their audience. [Plugin setup](doc/shared-skills.md) · [Other MCP clients](doc/agent-client.md) · [Shared host](doc/shared-host.md)
+- **Add team documents.** Use the operator’s local upload/paste form or ask a connected agent with document contribution enabled to share a specific file or entered note. Each revision retains its origin, source label and searchable text. Authorized teammates can also download the exact original file for an uploaded revision. [Shared docs base](doc/shared-docs.md)
+- **Use the action log.** Give both agents the same work key, such as `night-watch`. The installed workflow tells an agent to record material progress on agreed shared work. A colleague can read the log by work key, open its cited documents and contribute their own update. [Action logs](doc/action-logs.md)
+- **Publish team skills.** Maintain self-contained `SKILL.md` methods in the catalog. An authorized host operator publishes each version; agents discover and read the procedures available to their audience. [Skill format and publishing](doc/shared-skills.md)
 
-| Design question | Implementation |
-| --- | --- |
-| Can the model look beyond the first hit? | Independent text search and tag discovery return leads. Exact reads expose the full text, provenance, status and revision. |
-| Can a hidden document displace a visible result? | Each audience has its own full-text index. Ranking and page bounds operate over visible records. |
-| What happens if the source changes while the agent is writing? | One transaction compares every cited digest with its current source before committing the handoff. A stale write fails so the agent can read the change. |
-| What survives a retry or withdrawal? | An identical request returns its original receipt. A conflicting retry fails. Withdrawing evidence also hides handoffs that depend on it, including after a source import is replayed. |
+## Architecture and evaluation
 
-For two laptops, each teammate can use their own SSH identity to reach one operator-hosted ledger. A field client and a review client can share a handoff while keeping review-only sources out of the field view. The [shared-host setup](doc/shared-host.md) describes the tested connection and its trust assumptions.
+This public edition uses SQLite for shared records, revision history, full-text retrieval and the skill catalog. The larger system I built uses WeKnora to store and search shared content. Its knowledge service manages access, source revisions, action history and published skill versions. [Engineering walkthrough](doc/architecture.md) · [WeKnora](https://github.com/Tencent/WeKnora)
 
-## Evaluate it or fork it
-
-```sh
-python3 evals/run.py
-```
-
-Seven end-to-end scenarios exercise the CLI across fresh processes. A separate SDK evaluation opens real MCP connections, saves a handoff and reads it after restart. The repository includes the prompts, selected tool calls and source revisions for both sides of the handoff. See the [evaluation and replay guide](doc/evaluation.md).
-
-To use your own records, start with the [fork guide](doc/fork-guide.md). It walks through importing a source, correcting it without breaking old citations, and withdrawing it. To give an agent the same reading and capture workflow, use the [portable skill](skills/evidence-handoff/SKILL.md).
+The repository includes end-to-end checks for real MCP exchanges, document submission, persistent action logs, catalog updates and cross-agent evidence. All example people, decisions and records are fictional. [Evaluation guide](doc/evaluation.md)

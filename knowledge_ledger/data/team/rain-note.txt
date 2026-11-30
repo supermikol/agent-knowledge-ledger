@@ -1,0 +1,3 @@
+Direction from the observing lead
+
+During heavy rain, run a reference calibration every 20 minutes only while tracking continues. This direction specifies no interval while tracking is paused. Continue to use the observing guide for clear skies and visible frost.

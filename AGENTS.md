@@ -5,6 +5,8 @@ Read these instructions before changing the project. Keep the experience agent-f
 - Explain the observable behavior and the decision a reader can make. Give the shortest runnable example that proves it. Make assumptions, costs and coverage limits explicit.
 - Use tools and guided steps to reduce manual navigation. Preserve exact source identities, explicit status and audience boundaries throughout retrieval and capture.
 - Keep public examples fictional. Write fresh fixtures, screenshots, traces and documentation. Keep real workspaces, people, providers' private identifiers, credentials and local state out of changes.
+- Keep the shared workspace’s three components distinct. Actions are attributed reports, uploaded or entered documents are sources, and operator-published skills are procedures. The installed plugin carries the connection and discovery workflow; load team procedures from the catalog so a new revision is available on an existing connection.
+- Qualify plugin installation, tool transport and actual model behavior separately. Use only synthetic identities and documents in public receipts.
 - Maintain technical design, setup and handoff guidance in `doc/`. Maintain product scope and acceptance decisions in `prd/`. Preserve useful context and comment on intent or non-obvious tradeoffs.
 - Demonstrate a credible failure at the actual CLI, MCP, persistence or distribution boundary before repairing it. Run the applicable end-to-end evaluation with independent readback. Describe what a test measured and preserve the conditions for a rerun.
 - Update this file when durable contributor conventions change. Put release-specific findings in the appropriate technical document.

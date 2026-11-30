@@ -64,3 +64,16 @@ python3 examples/replay_collaboration.py
 ```
 
 The replay rebuilds the ledger, imports the added source, checks that a new session can discover the original handoff, and reconstructs the recipient's note from its recorded citations. It reopens both notes in independent CLI processes and compares each digest with the native run. Model-generated text can vary between live runs. The offline replay uses the two observed outputs so an exact comparison is possible. [Collaboration walkthrough](collaboration.md)
+
+## Team workspace checks
+
+Run the scripted two-client demo, docs suite and skill catalog suite with the MCP extra installed. The demo uses real stdio connections, attribution, both document origins and a skill update published while the receiver is connected. The document suite checks actual multipart file uploads, input documents, revisions and cross-client visibility. The catalog suite checks publication, visibility and current versus historical instructions.
+
+```sh
+python -m knowledge_ledger team-demo --json
+python evals/documents.py
+python evals/catalog_plugin.py
+python evals/catalog_plugin.py --native
+```
+
+The last command needs a compatible Codex CLI and exercises installation in a disposable profile. [Live team-agent evidence](team-demo-evidence.md)

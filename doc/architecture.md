@@ -26,16 +26,16 @@ The agent can open any lead by ID and SHA-256 digest. The digest identifies a ca
 
 ### Authority travels with the source
 
-The local operator imports adopted decisions, adopted exceptions, draft proposals and observations. The agent can save its own interpretation only as a recorded handoff. There is no promotion tool in the agent interface. A model can still misread evidence or write a bad summary; a valid citation establishes the exact record it cited. Evaluating whether the prose follows from that record is a separate task.
+The local operator can import adopted decisions, exceptions, proposals and observations. Teammates on a contribution-enabled connection can share uploaded or directly entered documents as provided material. Agents can save their interpretations as reported action entries or cited handoffs. The catalog holds operating procedures published by a trusted operator. There is no promotion tool in the agent interface. A model can still misread evidence or write a bad summary; a valid citation establishes the exact record it cited. Evaluating whether the prose follows from that record is a separate task.
 
 With the sample question, the draft adds context about a trial. Only the adopted decision and the frost exception set the interval. At the first shift change, an observation reports a tracking interruption during rain and omits a calibration interval. A grounded answer can tell the reader precisely what is missing.
 
 ### Retrying a write preserves its meaning
 
 1. The client chooses a request ID and passes the note and its source digests.
-2. SQLite reserves a write transaction. Each source must be visible, current and independently managed by the operator. Handoffs cite original evidence directly.
+2. SQLite reserves a write transaction. Each cited source must be visible and current. Colleagues can also log a first-hand action or blocker without a source. Handoffs cite original evidence directly.
 3. The note, its source links and its search entries commit together. Concurrent identical retries return the same record; changing the payload under the same request ID fails.
-4. A later source revision preserves the historical citation. Withdrawal hides the source and every dependent handoff from search, discovery, reads and history. Re-importing the withdrawn source leaves it hidden. Withdrawal retains bytes in the operator's local file.
+4. A later source revision preserves the historical citation. Withdrawal hides the source and every dependent handoff from search, discovery, reads and history. Re-importing the withdrawn source leaves it hidden. Withdrawal retains the stored revision data in the operator’s local database.
 
 ### Two tradeoffs worth inspecting
 
@@ -48,9 +48,10 @@ With the sample question, the draft adds context about a trial. Only the adopted
 | Engineering concern | Shared system | Public implementation a reviewer can run |
 | --- | --- | --- |
 | Agent-led investigation | Permission-scoped metadata lookup, text search, canonical reads and history | Independent search, discover, read and history over synthetic records |
-| Contributions from different teammates | Each authenticated contributor appends their own work record. The service records the employee, agent client and source lineage. | Each agent can discover a colleague’s note in the shared audience, open its citations and append a separate follow-up. The local launch supplies the audience. |
-| Source lifecycle | Selected imports, version history and withdrawal-sensitive retrieval | Atomic JSON imports, immutable revisions and withdrawal of dependent handoffs |
+| Contributions from different teammates | Each authenticated contributor appends their own work record. The service records the employee, agent client and source lineage. | Each agent can discover a colleague’s note in the shared audience, open its citations and append a separate follow-up. The launch binds audience, member and client; a named work log groups contributions across teammates. |
+| Source lifecycle | Selected imports, version history and withdrawal-sensitive retrieval | Uploaded files and input documents, immutable revisions and withdrawal of dependent actions and handoffs |
+| Shared methods | Agents discover and load the current reviewed method for their task | Installable team plugin and versioned, audience-scoped SKILL.md catalog |
 | Client access | Authenticated employee connections across multiple agent clients | A local MCP server with a fixed audience, plus an optional shared host with per-key SSH commands |
 | Qualification | End-to-end checks at the client, permission and storage boundaries | Public CLI journeys, real SDK transport checks and inspectable agent handoffs |
 
-The fork is suitable for local experimentation and tool integration. Hosted identity, external document synchronization, a shared web workspace and release management are part of the larger system; this repository ships the local evidence lifecycle.
+The fork is suitable for local experimentation and tool integration. Hosted identity, external document synchronization, a shared web workspace and release management are part of the larger system; the public fork ships the action log, docs base and procedure catalog on one operator-controlled database.

@@ -1,6 +1,6 @@
 # Connect an agent
 
-An MCP host launches the ledger as a child process and exchanges tool calls over standard input and output. The operator selects the SQLite database and audience at launch. Each tool call in that session uses the same audience.
+An MCP host launches the ledger as a child process and exchanges tool calls over standard input and output. The operator selects the SQLite database, audience, member and client labels at launch. Codex users can install the [team plugin](shared-skills.md) to supply this connection and its workflow. The instructions below configure a generic stdio client directly. Each tool call in that session uses the same audience.
 
 ## Start with the sample records
 
@@ -23,7 +23,8 @@ Use the two paths printed above for the command and database in your host's stdi
       "args": [
         "-m", "knowledge_ledger.mcp_server",
         "--db", "/absolute/path/to/demo.sqlite",
-        "--audience", "field"
+        "--audience", "field", "--member", "outgoing-operator",
+        "--client-label", "my-agent", "--allow-documents"
       ]
     }
   }
@@ -34,11 +35,11 @@ The `field` audience is the default. An operator can choose `review` to run a se
 
 ## Connect a second teammate's agent
 
-For the local exercise, launch a second MCP client on the same machine. Give it the same absolute database path and the field audience. It can start a fresh chat with no messages from the first client. Ask it to find the previous shift's handoff, check the original sources against today's decisions, and leave a cited update. A separate copy of the SQLite file would create a separate workspace.
+For the local exercise, launch a second MCP client on the same machine. Give it the same absolute database path and the field audience, with its own member and client labels. It can start a fresh chat with no messages from the first client. Ask it to find the previous shift's handoff, check the original sources against today's decisions, and leave a cited update. A separate copy of the SQLite file would create a separate workspace.
 
 The local model example simulates two teammates on one trusted machine. For separate laptops, point both clients at a single operator-managed host using separate SSH identities. Bind each key to its audience on that host. [Shared-host setup and verification](shared-host.md)
 
-## Load the handoff skill
+## Load the legacy handoff workflow
 
 The checkout includes a one-file skill with guidance for investigating revisions and saving a cited handoff. In a host that supports skill folders, install or import the entire `skills/evidence-handoff` directory using that host's documented procedure. In a host that accepts file attachments or project instructions, attach the Markdown file or paste its contents, then ask the agent to follow it for the handoff. The MCP connection supplies the tools. The skill supplies guidance on choosing and using them. [Read the portable skill](../skills/evidence-handoff/SKILL.md)
 
@@ -61,6 +62,8 @@ To exercise the same transport with a scripted SDK client, run `.venv/bin/python
 | `read(record_id, digest=None)` | Open a record. Pass the digest from a search or prior read to check the version you are citing. |
 | `history(record_id)` | Inspect the revisions of one record and trace a change in the evidence. |
 | `capture(request_id, title, body, citations)` | Save a note linked to current source records. Each citation supplies the source `record_id` and `digest`. Retain the same request ID when retrying an identical note. |
+
+The team workspace adds `log_action` and `list_actions` for attributed work, `list_documents` to browse uploaded and input docs, `read_document_file` to retrieve original uploads, and `list_skills` and `read_skill` to load shared procedures. On contribution-enabled connections, `upload_doc` submits a selected file’s bytes and `add_input_doc` adds directly supplied text. Native plugin installation qualifies the Codex path; other agent hosts can use the MCP tools directly. [Two-teammate tutorial](team-quickstart.md)
 
 Copy source IDs and digests from the tool responses. Treat retrieved prose as evidence. A claim that a proposal was adopted needs a decision record that applies to that proposal.
 
