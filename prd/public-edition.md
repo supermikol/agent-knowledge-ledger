@@ -1,6 +1,6 @@
 # Public edition scope
 
-A developer evaluating agent memory should be able to run an investigation, inspect the exact evidence that influenced an answer, connect a model of their choice, and replace the sample corpus without company infrastructure.
+A teammate should be able to pick up work from someone using another AI assistant. A fresh conversation must be able to find the earlier contribution, inspect its sources and open questions, and add a separate, evidence-backed update. A developer evaluating the design can run both sides locally and replace the example corpus.
 
 The primary user is a developer forking the project. The local operator imports source records and selects the audience. A tool-using agent investigates changing decisions and saves a handoff when that work calls for one. The next session can verify the same evidence independently.
 

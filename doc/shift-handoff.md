@@ -1,4 +1,4 @@
-# One shift handoff, from question to durable memory
+# The outgoing shift’s handoff
 
 A fresh Codex CLI session received a field-audience connection to the synthetic observatory. Its working directory was empty. The task asked it to find the calibration cadence for clear skies, frost and heavy rain, check whether a longer trial had been adopted, and save a cited note for the next shift. The prompt supplied no intervals or record IDs.
 
@@ -8,6 +8,8 @@ A fresh Codex CLI session received a field-audience connection to the synthetic 
 | Visible frost on the feed enclosure | Use **15 minutes**. Resume the clear-sky interval when the enclosure is dry and the reference has stabilized. | `frost-exception`, revision 1 |
 | Heavy rain | The visible evidence supplies **no interval**. The log describes one interrupted session. | `rain-log`, revision 1 |
 | Proposed longer trial | **60 minutes** remains a draft. | `cadence-proposal`, revision 1 |
+
+The [two-agent walkthrough](collaboration.md) follows this note to the incoming shift lead and shows how a later decision resolved the heavy-rain question.
 
 ### Where the lookup changed the answer
 

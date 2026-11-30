@@ -53,3 +53,14 @@ To reproduce the receipt, run the command below from the checkout. It starts fre
 ```sh
 python examples/replay_handoff.py
 ```
+
+
+## Verify the transfer between two agents
+
+The collaboration example starts with the outgoing agent's recorded handoff. A source owner then adds a new adopted decision. The incoming agent receives a fresh task describing the open question in ordinary language. It must find the earlier note, check the changed evidence and leave a separate update.
+
+```sh
+python3 examples/replay_collaboration.py
+```
+
+The replay rebuilds the ledger, imports the added source, checks that a new session can discover the original handoff, and reconstructs the recipient's note from its recorded citations. It reopens both notes in independent CLI processes and compares each digest with the native run. Model-generated text can vary between live runs. The offline replay uses the two observed outputs so an exact comparison is possible. [Collaboration walkthrough](collaboration.md)

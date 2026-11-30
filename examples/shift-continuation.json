@@ -1,0 +1,107 @@
+{
+  "client": "Custom Swift agent using Apple Foundation Models on device, with a Python MCP stdio adapter",
+  "prompt": "You are helping the incoming shift lead at a fictional radio observatory. Find the outgoing shift’s saved handoff and pick up its open weather question. Compare it with the current operating decisions. Record a separate short, cited handoff for the next shift and explain what changed, including any limits on the new instruction.",
+  "prior_handoff": {
+    "record_id": "handoff-5f7b2ece92e7ad1d06e4eb6415200b44242a7428",
+    "digest": "3368a24cfb77d4f9177542d2e40b559fcd6b467a6dacb7e8cf99cfeb5c1988fb"
+  },
+  "operator_source": {
+    "record_id": "rain-rule",
+    "revision": 1,
+    "audience": "field",
+    "kind": "decision",
+    "status": "adopted",
+    "title": "Calibration during heavy rain",
+    "source": "Wet-weather operations register, entry 12",
+    "tags": [
+      "weather",
+      "calibration"
+    ],
+    "body": "During heavy rain, run a reference calibration every 20 minutes. This interval applies only while tracking continues."
+  },
+  "workflow": {
+    "stages": [
+      "Locate and open the outgoing handoff.",
+      "Investigate its missing interval using the records opened through the ledger.",
+      "Use the recovered note and opened source to compose and save the new handoff."
+    ],
+    "client_behavior": "Three fresh model contexts handled the three stages. The client passed the records opened in earlier stages into later contexts, translated short model references to full record IDs and digests, and supplied a stable request ID. The model chose the search terms, opened the evidence and wrote the handoff.",
+    "development_context": "Three earlier development attempts ended without a saved handoff. The trace below is one successful guided run."
+  },
+  "tool_calls": [
+    {
+      "stage": 1,
+      "tool": "discover",
+      "tag": "handoff",
+      "returned": [
+        "handoff-5f7b2ece92e7ad1d06e4eb6415200b44242a7428"
+      ]
+    },
+    {
+      "stage": 1,
+      "tool": "read",
+      "record_id": "handoff-5f7b2ece92e7ad1d06e4eb6415200b44242a7428",
+      "digest": "3368a24cfb77d4f9177542d2e40b559fcd6b467a6dacb7e8cf99cfeb5c1988fb"
+    },
+    {
+      "stage": 2,
+      "tool": "discover",
+      "tag": "handoff",
+      "returned": [
+        "handoff-5f7b2ece92e7ad1d06e4eb6415200b44242a7428"
+      ]
+    },
+    {
+      "stage": 2,
+      "tool": "read",
+      "record_id": "handoff-5f7b2ece92e7ad1d06e4eb6415200b44242a7428",
+      "digest": "3368a24cfb77d4f9177542d2e40b559fcd6b467a6dacb7e8cf99cfeb5c1988fb"
+    },
+    {
+      "stage": 2,
+      "tool": "search",
+      "query": "rain log",
+      "returned": [
+        "rain-log",
+        "handoff-5f7b2ece92e7ad1d06e4eb6415200b44242a7428",
+        "rain-rule"
+      ]
+    },
+    {
+      "stage": 2,
+      "tool": "read",
+      "record_id": "rain-rule",
+      "digest": "c243cb4ac4992a97090bc64bf2c0179be707e0425715f8d25350d9dc9ef8f5f5"
+    },
+    {
+      "stage": 3,
+      "tool": "capture",
+      "outcome": "Client rejected the citation selection before making an MCP call. It requires references to original records already read."
+    },
+    {
+      "stage": 3,
+      "tool": "capture",
+      "returned": "handoff-ef5ec5abe8bd25dce234fec45bf08a6b36231733"
+    }
+  ],
+  "findings": {
+    "change": "The outgoing handoff left the heavy-rain interval open. The new adopted decision requires a reference calibration every 20 minutes during heavy rain while tracking continues.",
+    "limit": "The decision gives no calibration interval for paused tracking."
+  },
+  "handoff": {
+    "request_id": "incoming-apple-shift",
+    "title": "Calibration during heavy rain – updated handoff",
+    "body": "The earlier note left open the question of calibration intervals during heavy rain, noting that no interval is supported by the visible ledger and the rain log specifies no cadence. The current adopted decision states: during heavy rain, run a reference calibration every 20 minutes. This interval applies only while tracking continues (citation_handle: r6).",
+    "record_id": "handoff-ef5ec5abe8bd25dce234fec45bf08a6b36231733",
+    "digest": "beee8bd56cf0d36ba2571542ebf0e308b4c5fe7169b4091d47403b3e1be7e220",
+    "citations": [
+      {
+        "record_id": "rain-rule",
+        "revision": 1,
+        "status": "adopted",
+        "digest": "c243cb4ac4992a97090bc64bf2c0179be707e0425715f8d25350d9dc9ef8f5f5"
+      }
+    ]
+  },
+  "independent_readback": "A separate verifier reopened both handoffs and the cited rain rule from the field database. The outgoing handoff kept its original digest, the incoming handoff had a distinct identity, and all three canonical payloads reproduced their SHA-256 digests."
+}

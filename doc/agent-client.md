@@ -32,6 +32,12 @@ Use the two paths printed above for the command and database in your host's stdi
 
 The `field` audience is the default. An operator can choose `review` to run a separate session with the review audience's visibility. Anyone who controls the local database file or the launch command can inspect the fixture directly. A shared deployment would need its own authentication and storage access controls.
 
+## Connect a second teammate's agent
+
+For the local exercise, launch a second MCP client on the same machine. Give it the same absolute database path and the field audience. It can start a fresh chat with no messages from the first client. Ask it to find the previous shift's handoff, check the original sources against today's decisions, and leave a cited update. A separate copy of the SQLite file would create a separate workspace.
+
+The local model example simulates two teammates on one trusted machine. For separate laptops, point both clients at a single operator-managed host using separate SSH identities. Bind each key to its audience on that host. [Shared-host setup and verification](shared-host.md)
+
 ## Load the handoff skill
 
 The checkout includes a one-file skill with guidance for investigating revisions and saving a cited handoff. In a host that supports skill folders, install or import the entire `skills/evidence-handoff` directory using that host's documented procedure. In a host that accepts file attachments or project instructions, attach the Markdown file or paste its contents, then ask the agent to follow it for the handoff. The MCP connection supplies the tools. The skill supplies guidance on choosing and using them. [Read the portable skill](../skills/evidence-handoff/SKILL.md)

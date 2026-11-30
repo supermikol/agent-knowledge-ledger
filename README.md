@@ -2,31 +2,31 @@
 
 [![Verification](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml/badge.svg)](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml) · [MIT licensed](LICENSE)
 
-A knowledge base for AI agents that need to answer **“What did we decide, and what evidence still applies?”** An agent can search team records, open the exact version behind a claim, and leave a cited handoff that another session can verify.
+I built a shared knowledge base so a teammate using a different AI assistant can pick up where I left off. Their agent can find my handoff, check the source revisions behind it and add its own update. I don’t have to forward my chat or rebuild the context for them.
 
-I built a shared knowledge system so people could pick up work across agent sessions without reconstructing the decision from chat history. This public edition reimplements its retrieval and handoff design with SQLite, five Model Context Protocol (MCP) tools, and an entirely fictional radio observatory. The local demo runs offline with Python. An MCP client can connect its own model.
+In the public demo, an outgoing observatory operator asks Codex to brief the next shift. Codex leaves one question open. Later, a guided client using Apple’s on-device language model finds that note, checks a new operating decision and saves the answer for the incoming shift lead. The people and records are fictional. Both agents made real tool calls against the ledger.
 
-**[Read a real agent's shift handoff](doc/shift-handoff.md)** · **[Explore the architecture](doc/architecture.md)** · **[Connect your agent](doc/agent-client.md)**
+The fork runs locally with SQLite and exposes five Model Context Protocol (MCP) tools.
 
-## Try it in one minute
+**[Follow a handoff across two agents](doc/collaboration.md)** · **[Explore the architecture](doc/architecture.md)** · **[Connect your agent](doc/agent-client.md)**
 
-Use Python 3.11+ with SQLite FTS5. The core uses the Python standard library.
+## Try the handoff
+
+Use Python 3.11+ with SQLite FTS5. The replay runs offline using only the standard library.
 
 ```sh
 git clone https://github.com/supermikol/agent-knowledge-ledger.git
 cd agent-knowledge-ledger
-python3 -m knowledge_ledger demo
+python3 examples/replay_collaboration.py
 ```
 
-The walkthrough opens three records that a new shift could easily confuse.
-
-| What the shift needs to know | What the evidence says |
+| At the fictional observatory | What passes to the next person |
 | --- | --- |
-| Clear skies | The adopted decision moved calibration from **30 to 45 minutes**. |
-| Visible frost on the feed enclosure | An adopted exception shortens the interval to **15 minutes**. |
-| A more recent proposal | **60 minutes** is a proposed trial. Its record carries draft status. |
+| **The outgoing operator** asks their agent to brief the next shift. | It records the adopted calibration intervals and an open question. The only rain evidence is a log of one interrupted session. |
+| **Between shifts**, a source owner records a wet-weather decision. | The new source specifies a 20-minute interval during heavy rain while tracking continues. The original handoff still shows what the outgoing operator knew. |
+| **The incoming shift lead** asks their own agent to pick up the work in a fresh chat. | The agent locates the earlier note, checks the new source and saves a separate, cited update. |
 
-The demo saves a handoff with all three revision digests, reopens the database, and prints the citations. It uses a temporary database. To investigate the evidence yourself, keep a local copy and ask for the revision history.
+The replay reconstructs both agents' saved contributions and verifies their exact digests. On a supported Mac, you can also [run the incoming agent live](examples/apple/README.md) and inspect the Swift client that calls the ledger. To explore the original evidence from a terminal, start with a fresh field database.
 
 ```sh
 python3 -m knowledge_ledger seed --db field.sqlite
@@ -43,7 +43,7 @@ python3 -m knowledge_ledger history --db field.sqlite --id cadence-rule
 | What happens if the source changes while the agent is writing? | One transaction compares every cited digest with its current source before committing the handoff. A stale write fails so the agent can read the change. |
 | What survives a retry or withdrawal? | An identical request returns its original receipt. A conflicting retry fails. Withdrawing evidence also hides handoffs that depend on it, including after a source import is replayed. |
 
-The public edition uses a trusted local process. The operator selects the audience when launching MCP. Anyone with filesystem access to the database can inspect it. The [architecture walkthrough](doc/architecture.md) shows where identity and storage controls belong in a shared deployment.
+For two laptops, each teammate can use their own SSH identity to reach one operator-hosted ledger. A field client and a review client can share a handoff while keeping review-only sources out of the field view. The [shared-host setup](doc/shared-host.md) describes the tested connection and its trust assumptions.
 
 ## Evaluate it or fork it
 
@@ -51,6 +51,6 @@ The public edition uses a trusted local process. The operator selects the audien
 python3 evals/run.py
 ```
 
-Seven end-to-end scenarios exercise the CLI across fresh processes. A separate SDK evaluation opens real MCP connections, saves a handoff and reads it after restart. The repository includes the question, tool trace and four citations from one actual model run. See the [evaluation and replay guide](doc/evaluation.md).
+Seven end-to-end scenarios exercise the CLI across fresh processes. A separate SDK evaluation opens real MCP connections, saves a handoff and reads it after restart. The repository includes the prompts, selected tool calls and source revisions for both sides of the handoff. See the [evaluation and replay guide](doc/evaluation.md).
 
 To use your own records, start with the [fork guide](doc/fork-guide.md). It walks through importing a source, correcting it without breaking old citations, and withdrawing it. To give an agent the same reading and capture workflow, use the [portable skill](skills/evidence-handoff/SKILL.md).

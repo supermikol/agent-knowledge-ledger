@@ -16,7 +16,7 @@ jobs:
       - run: python -m pip install '.[mcp]'
       - run: python evals/run.py --report acceptance.json
       - run: python evals/mcp_smoke.py
-      - run: python examples/replay_handoff.py
+      - run: python examples/replay_collaboration.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

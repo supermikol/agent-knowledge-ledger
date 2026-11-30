@@ -1,11 +1,13 @@
 ---
 name: evidence-handoff
-description: Use Agent Knowledge Ledger tools to answer a question about a recorded decision or exception, trace a changed rule, or save a cited handoff.
+description: Use Agent Knowledge Ledger tools to answer a question about a recorded decision or exception, trace a changed rule, continue a teammate’s work, or save a cited handoff.
 ---
 
 # Evidence handoff
 
 Start with the question and the conditions that could change the answer. Use `discover(tag)` when you know a relevant tag, `search(query)` when you know words from the topic, and `read(record_id)` when you already have an ID. A ranked result is a lead. If `has_more` is true and the missing results matter, narrow the lookup or increase its limit.
+
+When someone asks you to pick up a teammate's work, find the prior contribution with `discover("handoff")` or a search for the task. Open it and identify the question the teammate left unresolved. Follow its citations, then look for current decisions that could change the answer. Save your update as a separate contribution so the next person can recover what each shift knew.
 
 Open the source behind each material claim with `read(record_id, digest)`. Copy the returned ID, revision and digest into the citation. For a current rule, check `current`, `kind`, `status` and the conditions in the body. An adopted exception can change an adopted rule under specific conditions. A draft can explain a proposed change. For a historical comparison, use `history(record_id)`, then read the exact older digest and identify it as historical.
 

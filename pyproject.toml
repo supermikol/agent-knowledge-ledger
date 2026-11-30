@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-knowledge-ledger"
-version = "0.1.0"
-description = "Evidence-backed team memory for AI agents, with a local SQLite ledger and MCP tools"
+version = "0.1.1"
+description = "Shared team memory for people working across AI assistants, with cited handoffs over MCP"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
 readme = "README.md"
