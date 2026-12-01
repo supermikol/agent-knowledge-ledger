@@ -77,3 +77,19 @@ python evals/catalog_plugin.py --native
 ```
 
 The last command needs a compatible Codex CLI and exercises installation in a disposable profile. [Live team-agent evidence](team-demo-evidence.md)
+
+## Check a scripted skill from authoring to withdrawal
+
+Run these from the installed checkout:
+
+```sh
+.venv/bin/python evals/skill_calculators.py --report calculator-evidence.json
+.venv/bin/python evals/calculator_limits.py
+.venv/bin/python evals/skill_ssh.py
+```
+
+The first check seeds a pre-upgrade schema with exact legacy bytes, opens author and reader MCP sessions, reviews and publishes through the CLI, and independently reads SQLite after withdrawal. With a previously unseen 24-minute window, deducting four minutes leaves four complete five-minute exposures. A revised six-minute allowance leaves three. The check recomputes each release digest over the full UTF-8 path-to-content mapping. CI retains the two real calculator responses, dependency versions, input file hashes and storage readback summary. The recorded Linux run returned four exposures on revision 1 and three on revision 2, with both rows still present after withdrawal. [Inspect the Linux receipt](../examples/calculator-run.json)
+
+The second check uses a published calculator to exercise the worker limits, JSON types and recovery. The optional third check needs a local SSH daemon. It uses two disposable keys and reduces one reader's audience before reconnecting. For the actual Codex install, update and separate model runs, see the [installed client evaluation](client-skill-upgrade.md).
+
+The host checks passed in clean Linux environments using Python 3.12.16, SQLite 3.46.1, quickjs-rs 0.3.0 and Wasmtime 51.0.0 on native arm64 and emulated amd64. Both architectures produced the same two publication digests and counts. On macOS arm64, the loopback SSH check also passed. Native Codex behavior is qualified separately on macOS in the installed client evaluation.

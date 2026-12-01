@@ -19,6 +19,9 @@ jobs:
       - run: python examples/replay_collaboration.py
       - run: python evals/documents.py
       - run: python evals/catalog_plugin.py
+      - run: python evals/calculator_limits.py
+      - run: python evals/skill_calculators.py --report calculator-evidence.json
+      - run: python evals/native_calculators.py --verify-recorded --report examples/native-calculator-run.json
       - run: python -m knowledge_ledger team-demo --json > team-evidence.json
       - name: Verify the demo preview linked in the README
         run: |
@@ -32,4 +35,5 @@ jobs:
           path: |
             acceptance.json
             team-evidence.json
+            calculator-evidence.json
           if-no-files-found: ignore

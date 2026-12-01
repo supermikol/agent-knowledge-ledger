@@ -1,0 +1,5 @@
+{
+  "scripts/window.js": "function run(i) {\n  if (!i || !Number.isSafeInteger(i.minutes) || i.minutes < 0 || !Number.isSafeInteger(i.exposure) || i.exposure <= 0) throw Error('Supply nonnegative whole minutes and a positive whole exposure duration');\n  return Math.max(0, Math.floor((i.minutes - 4) / i.exposure));\n}\n",
+  "examples/window.json": "[{\"input\":{\"minutes\":12,\"exposure\":3},\"expected\":2},{\"input\":{\"minutes\":2,\"exposure\":1},\"expected\":0}]",
+  "references/notes.md": "✦ Field note\nThe calculator reserves setup time once per window. Count only exposures that finish before the window closes.\n"
+}

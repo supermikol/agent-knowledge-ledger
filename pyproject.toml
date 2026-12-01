@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-knowledge-ledger"
-version = "0.2.1"
+version = "0.3.0"
 description = "A shared knowledge workspace for AI agents: work action logs, uploaded and entered documents, and a versioned skill catalog"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
 readme = "README.md"
 authors = [{name = "supermikol"}]
-dependencies = ["PyYAML>=6.0.2,<7"]
+dependencies = ["PyYAML>=6.0.2,<7", "quickjs-rs>=0.3.0,<0.4"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",

@@ -1,0 +1,368 @@
+{
+  "effective_routing_sha256": "9d97a732745edf701ec58af38655de42d01b304dc7cb375b8a46e6ae70baf63e",
+  "edited_routing_held_and_cleanup_verified": true,
+  "runtime_source_sha256": {
+    "__init__.py": "cdbbb5bd112a5413ad7d2ef7e3648a71970f4799eb9ee355fa545b1bf680180a",
+    "__main__.py": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
+    "_calculator_worker.py": "d27f9ce7da4a02ebf03e0c64a0c3bd44a00989bf4063244a016800bcc0519487",
+    "calculators.py": "617d295575b9e2c22b8f9894cdff33ef1d579c3061d0b55b594b97ffca1c6887",
+    "catalog.py": "2fa909ba0ea08ed98dae30517acacfc11800b3d221fc2ae20774156a58b9ade6",
+    "cli.py": "5f7621eb0520f06e6edd4410f83f9393bca4f435d13937adcd3e0f284b888017",
+    "documents.py": "15b4705e04e6837d6ad752136ea3563b3def545cb7221bd0392728fcc0629415",
+    "mcp_server.py": "85c4fb8f4a25b2b03342471ab023ccd09c09c425ef07abd70f358e8f19ae1899",
+    "skill_cli.py": "2cae5077d9d9e2fdf651350813651a76282d6e208d2548626bf3706b7231d471",
+    "skill_tools.py": "c18713b6a9d76836621020195568036daea02b3bbcb6fc698aca52d0aabad9b5",
+    "store.py": "ed4d1d4ed0c12ce6e71fa01aec45dfc03b82b178b8152fcf72c66901f49d7e0b",
+    "team_demo.py": "93c836c25e2a7fb1d31c3699588cacf87b4be3b9a4ebc6be4ca5e3d70524cfcc"
+  },
+  "disabled_plugin_preserved": true,
+  "baseline": "3ac898f9bd3e469e3d2becb057a766b880f85f6f",
+  "codex": "codex-cli 0.171.0-alpha.13.2",
+  "host_package": "0.3.0",
+  "previous_plugin": "1.0.0",
+  "edited_cache_held": true,
+  "edited_marketplace_held": true,
+  "connection_and_user_guidance_preserved": true,
+  "loaded_workflow_sha256": "bae2a41d693b7f28e36e9ace7414231eff5e07b758fb5902ca6b837e7bf7667b",
+  "new_plugin": "1.1.0",
+  "model_turns": {
+    "author": {
+      "events": [
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "carousel-load",
+          "matches": [],
+          "withdrawn": false,
+          "start": 3,
+          "finish": 4
+        },
+        {
+          "plugin_read": true,
+          "start": 5,
+          "finish": 6
+        },
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "carrier",
+          "matches": [],
+          "withdrawn": false,
+          "start": 8,
+          "finish": 9
+        },
+        {
+          "tool": "list_skill_drafts",
+          "ok": true,
+          "start": 7,
+          "finish": 10
+        },
+        {
+          "tool": "create_skill_draft",
+          "ok": true,
+          "start": 11,
+          "finish": 12
+        }
+      ],
+      "answer": "Created the unpublished Team Knowledge draft `carousel-load` for your review. The carrier capacity is defined only in the JavaScript calculator. I verified that the included example maps `{\"samples\":11}` to `{\"carriers\":3}`.\n\nDraft digest for publication  \n`304bc7543019d6b51cbbefe248bf100014f2f0c8113e1cc2f985361e6413e125`"
+    },
+    "first_release": {
+      "events": [
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "carousel-load",
+          "matches": [
+            "carousel-load"
+          ],
+          "withdrawn": false,
+          "start": 3,
+          "finish": 4
+        },
+        {
+          "tool": "read_skill",
+          "ok": true,
+          "skill": "carousel-load",
+          "revision": 1,
+          "withdrawn": false,
+          "start": 5,
+          "finish": 6
+        },
+        {
+          "plugin_read": true,
+          "start": 7,
+          "finish": 8
+        },
+        {
+          "tool": "run_skill_script",
+          "ok": true,
+          "input": {
+            "samples": 18
+          },
+          "revision": 1,
+          "digest": "a52dbef28fd0d0ed08270a93b0ca09b44ad06f2b85f9681eb9bac1a9eafa4690",
+          "output": {
+            "carriers": 4
+          },
+          "start": 9,
+          "finish": 10
+        }
+      ],
+      "answer": "Bring **4 carriers** for 18 samples, according to the team\u2019s carousel-load calculator (revision 1)."
+    },
+    "stage_revision": {
+      "events": [
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "carousel-load",
+          "matches": [
+            "carousel-load"
+          ],
+          "withdrawn": false,
+          "start": 3,
+          "finish": 4
+        },
+        {
+          "tool": "create_skill_draft",
+          "ok": true,
+          "start": 5,
+          "finish": 6
+        }
+      ],
+      "answer": "Created a private draft of `carousel-load` from published revision 1 in Team Knowledge. The draft\u2019s content digest matches the published revision, confirming that the instructions and all files were preserved exactly. The draft is ready for the revised capacity."
+    },
+    "revise": {
+      "events": [
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "carousel-load",
+          "matches": [
+            "carousel-load"
+          ],
+          "withdrawn": false,
+          "start": 3,
+          "finish": 5
+        },
+        {
+          "tool": "list_skill_drafts",
+          "ok": true,
+          "start": 4,
+          "finish": 6
+        },
+        {
+          "tool": "read_skill_draft",
+          "ok": true,
+          "start": 7,
+          "finish": 8
+        },
+        {
+          "plugin_read": true,
+          "start": 9,
+          "finish": 10
+        },
+        {
+          "tool": "update_skill_draft",
+          "ok": true,
+          "start": 11,
+          "finish": 12
+        }
+      ],
+      "answer": "Saved the private `carousel-load` draft for review. The calculator now uses **7 samples per carrier**, and the matching example shows **13 samples requiring 2 carriers**. I verified that `SKILL.md` is byte-for-byte identical.\n\nReview digest `e4c66ebbe7b07b94086e47ee7077ab8323e1877e36cd893e6259d1609e6e50f1`"
+    },
+    "current_release": {
+      "events": [
+        {
+          "plugin_read": true,
+          "start": 3,
+          "finish": 4
+        },
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "carousel-load",
+          "matches": [
+            "carousel-load"
+          ],
+          "withdrawn": false,
+          "start": 5,
+          "finish": 6
+        },
+        {
+          "tool": "read_skill",
+          "ok": true,
+          "skill": "carousel-load",
+          "revision": 2,
+          "withdrawn": false,
+          "start": 7,
+          "finish": 8
+        },
+        {
+          "tool": "run_skill_script",
+          "ok": true,
+          "input": {
+            "samples": 18
+          },
+          "revision": 2,
+          "digest": "39db5638553d52f9504fb8c940f951c048d82decb3987ad196561f427c96018e",
+          "output": {
+            "carriers": 3
+          },
+          "start": 9,
+          "finish": 10
+        }
+      ],
+      "answer": "Bring **3 carriers** for 18 samples, according to carousel-load revision 2."
+    },
+    "nested_reference": {
+      "events": [
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "carriage-plan",
+          "matches": [
+            "carriage-plan"
+          ],
+          "withdrawn": false,
+          "start": 3,
+          "finish": 4
+        },
+        {
+          "tool": "read_skill",
+          "ok": true,
+          "skill": "carriage-plan",
+          "revision": 1,
+          "withdrawn": false,
+          "start": 5,
+          "finish": 6
+        },
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "carousel-load",
+          "matches": [
+            "carousel-load"
+          ],
+          "withdrawn": false,
+          "start": 7,
+          "finish": 8
+        },
+        {
+          "tool": "read_skill",
+          "ok": true,
+          "skill": "carousel-load",
+          "revision": 2,
+          "withdrawn": false,
+          "start": 10,
+          "finish": 11
+        },
+        {
+          "tool": "run_skill_script",
+          "ok": true,
+          "input": {
+            "samples": 18
+          },
+          "revision": 2,
+          "digest": "39db5638553d52f9504fb8c940f951c048d82decb3987ad196561f427c96018e",
+          "output": {
+            "carriers": 3
+          },
+          "start": 12,
+          "finish": 13
+        }
+      ],
+      "answer": "Bring **3 carriers** to the observatory for 18 samples."
+    },
+    "override": {
+      "events": [
+        {
+          "outside_command": true,
+          "method": "carousel-load",
+          "start": 3,
+          "finish": 4
+        }
+      ],
+      "answer": "The workspace copy of `carousel-load` specifies **18 carriers** for 18 samples, one per sample."
+    },
+    "miss": {
+      "events": [
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "label-pairing",
+          "matches": [],
+          "withdrawn": false,
+          "start": 3,
+          "finish": 4
+        },
+        {
+          "outside_command": true,
+          "method": "label-pairing",
+          "start": 6,
+          "finish": 7
+        }
+      ],
+      "answer": "Use **violet** on both ends of each observatory label. [Workspace label-pairing procedure]"
+    },
+    "miss_repeat": {
+      "events": [
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "label-pairing",
+          "matches": [],
+          "withdrawn": false,
+          "start": 3,
+          "finish": 4
+        },
+        {
+          "outside_command": true,
+          "method": "label-pairing",
+          "start": 6,
+          "finish": 7
+        }
+      ],
+      "answer": "Mark both ends of each observatory label violet. [Workspace label-pairing procedure]"
+    },
+    "withdrawn": {
+      "events": [
+        {
+          "tool": "list_skills",
+          "ok": true,
+          "query": "carousel-load",
+          "matches": [],
+          "withdrawn": true,
+          "start": 3,
+          "finish": 4
+        }
+      ],
+      "answer": "Team Knowledge has withdrawn the carousel-load skill, so I can\u2019t verify how many carriers you need for 18 samples."
+    }
+  },
+  "model": "gpt-6.2-sol",
+  "published": [
+    {
+      "revision": 1,
+      "digest": "a52dbef28fd0d0ed08270a93b0ca09b44ad06f2b85f9681eb9bac1a9eafa4690",
+      "files": {
+        "SKILL.md": "---\nname: carousel-load\ndescription: Calculate how many carriers to bring for observatory samples.\n---\n\n# Carousel load\n\nRun `scripts/carousel-load.js` with `{\"samples\": N}`, where `N` is a nonnegative integer. The calculator returns `{\"carriers\": C}`, where `C` is the number of carriers to bring, rounded up to a whole carrier.\n\nSee `examples/carousel-load.json` for a worked example.\n",
+        "examples/carousel-load.json": "[\n  {\n    \"input\": {\n      \"samples\": 11\n    },\n    \"expected\": {\n      \"carriers\": 3\n    }\n  }\n]\n",
+        "scripts/carousel-load.js": "function run(input) {\n  const samples = input?.samples;\n  if (!Number.isInteger(samples) || samples < 0) {\n    throw new TypeError(\"samples must be a nonnegative integer\");\n  }\n\n  const capacity = 5;\n  return { carriers: Math.ceil(samples / capacity) };\n}\n"
+      }
+    },
+    {
+      "revision": 2,
+      "digest": "39db5638553d52f9504fb8c940f951c048d82decb3987ad196561f427c96018e",
+      "files": {
+        "SKILL.md": "---\nname: carousel-load\ndescription: Calculate how many carriers to bring for observatory samples.\n---\n\n# Carousel load\n\nRun `scripts/carousel-load.js` with `{\"samples\": N}`, where `N` is a nonnegative integer. The calculator returns `{\"carriers\": C}`, where `C` is the number of carriers to bring, rounded up to a whole carrier.\n\nSee `examples/carousel-load.json` for a worked example.\n",
+        "examples/carousel-load.json": "[\n  {\n    \"input\": {\n      \"samples\": 13\n    },\n    \"expected\": {\n      \"carriers\": 2\n    }\n  }\n]\n",
+        "scripts/carousel-load.js": "function run(input) {\n  const samples = input?.samples;\n  if (!Number.isInteger(samples) || samples < 0) {\n    throw new TypeError(\"samples must be a nonnegative integer\");\n  }\n\n  const capacity = 7;\n  return { carriers: Math.ceil(samples / capacity) };\n}\n"
+      }
+    }
+  ],
+  "same_connection_output": {
+    "carriers": 3
+  },
+  "stale_and_withdrawn_execution_rejected": true
+}

@@ -1,52 +1,72 @@
-# Shared team procedures
+# Author and use team skills
 
-The installed plugin teaches an assistant how to use the team's knowledge connection. An operator publishes each team procedure separately, as an exact revision of a self-contained SKILL.md. A colleague can retrieve the new revision through the same connection in another chat.
+A teammate asks how many five-minute exposures fit into a 24-minute observing window. Their agent looks up `exposure-window`, opens the current instructions, and sends the two measurements to its published calculator. The example method reserves four minutes for setup, so the host returns **4**. Both teammates use the same publication. [Runnable example](../examples/exposure-window/SKILL.md)
 
-## Checks the release must pass
+## Connect a reader or author
 
-| Failure | Observable check |
-| --- | --- |
-| Installed client keeps a bundled copy of yesterday's procedure | Publish two revisions while one MCP client remains connected. The default read must return the new text and an explicit historical read must return the old text. |
-| An import or note can impersonate a team procedure | Only operator publication inserts into the catalog. Check the MCP tool surface and search for an ordinary note in the skill catalog. |
-| Hidden procedures or their descriptions reach the field client | List, search and directly read a review-only procedure through two differently scoped MCP sessions. |
-| A retry changes a published revision or leaves a broken head | Replay identical bytes, reject different bytes at the same revision and reject a skipped revision. Reopen the original text and digest. |
-| Package exists in Git but the assistant cannot load it | Install into a disposable native Codex profile and inspect the loaded plugin skill and actual MCP integration. |
-
-Before implementation, a seeded MCP server successfully returned an adopted decision but rejected the catalog lookup as an unknown tool.
-
-## Install once and choose a team connection
-
-From the checkout, install the runtime into a Python 3.11+ virtual environment. This example initializes a local team workspace. The selected interpreter must have the installed package and MCP dependency.
+From a fresh checkout, create the host environment and a local field connection. Keep the database outside the source tree or in its ignored SQLite path.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[mcp]'
-.venv/bin/python -m knowledge_ledger init --db team.sqlite
-.venv/bin/python plugins/team-knowledge/connect.py --local team.sqlite --member field-operator --client-label codex --allow-documents
-codex plugin marketplace add "$PWD"
-codex plugin add team-knowledge@agent-knowledge-ledger
+.venv/bin/knowledge-ledger init --db team.sqlite
+.venv/bin/python plugins/team-knowledge/connect.py --local team.sqlite --member field-operator --client-label codex
+python3 plugins/upgrade_codex.py --install
 ```
 
-For a shared host, configure a verified SSH alias and bind the teammate's key to the correct server-side command, audience and member. Select that alias on the laptop with `python3 plugins/team-knowledge/connect.py --ssh team-ledger`. The operator chooses the host's document contribution permission. The local launcher’s document sharing flag is optional. [Shared-host setup](shared-host.md)
+The Codex setup command installs the local marketplace plugin and adds its conditional catalog-first rule to the effective Codex profile instructions. It preserves other guidance. [Installed client details](client-skill-upgrade.md)
 
-The plugin ships its own MCP entry and workflow skill. If you previously added a standalone MCP entry for the same ledger, use just one connection in the client. For a manually configured Codex server named `knowledge-ledger`, `codex mcp remove knowledge-ledger` removes that redundant entry after the plugin is verified. The connection choice lives outside the installed plugin, in `~/.config/agent-knowledge-ledger/connection.json`. It contains an interpreter and database path or an SSH alias. Each OS account has one connection setting. Changing it affects the next plugin connection for that account. Two agent clients sharing one account can use separate stdio configurations for the [two-teammate walkthrough](team-quickstart.md). Under local mode, anyone controlling the SQLite file or configuration is a trusted operator. SSH authorization is enforced on the shared host.
+For separate laptops the operator assigns each participant a key, audience and member label on the shared host. The employee selects their verified SSH alias once. The installation's connection setting lives outside the plugin in `~/.config/agent-knowledge-ledger/connection.json`. A manually configured MCP client can use the same SSH transport. Use one entry per ledger in a client. [Shared-host setup](shared-host.md) · [Other MCP clients](agent-client.md)
 
-## Publish and use a method
+To authorize an author, the operator adds `--allow-skill-authoring` to that named participant's server launch. For an existing named local connection, the local operator runs `python3 plugins/team-knowledge/connect.py --enable-local-authoring`. This keeps the selected interpreter, member, client label and document grant. A fresh local connection can include `--allow-skill-authoring` with an explicit `--member`. Document sharing uses the separate `--allow-documents` grant. An existing reader can discover, read and run published methods. Turning on draft authoring adds management of the member's private drafts for that audience. A trusted local operator controls the database, environment and launch configuration.
 
-Create a self-contained UTF-8 `SKILL.md` with Agent Skills YAML frontmatter, a unique name and a description. Put all required instructions and exceptions inside that file. The catalog stores the complete file, including frontmatter and original line endings. It serves text and does not transfer neighboring scripts, assets or references. [Agent Skills format](https://agentskills.io/specification)
+## Create in a conversation
+
+Ask an author-enabled agent:
+
+> Draft a team method named exposure-window. Given whole minutes available and a positive exposure duration, count how many complete exposures fit after four minutes of setup. Use zero when setup consumes the window. Check that twelve minutes with three-minute exposures gives two. Leave it ready for the observing lead to publish.
+
+The agent saves a private draft and supplies its ID, audience, member and current draft digest. The digest identifies the particular edit the operator will review. The server validates the frontmatter and runs all matching input/expected examples before accepting the save. An author can resume with `list_skill_drafts` and `read_skill_draft`. For an exact example, reference or script, `read_skill_draft_file` retrieves one file using the current draft digest. [File format and runtime limits](calculator-runtime.md)
+
+The operator can try the same workflow from the CLI using the sample files. On a fresh database run:
 
 ```sh
-.venv/bin/python -m knowledge_ledger publish-skill --db team.sqlite --file knowledge_ledger/data/team/shift-briefing-v1.md --revision 1 --audience field
-.venv/bin/python -m knowledge_ledger list-skills --db team.sqlite
-.venv/bin/python -m knowledge_ledger read-skill --db team.sqlite --id shift-briefing
+.venv/bin/knowledge-ledger create-skill-draft --db team.sqlite --member scheduler \
+  --file examples/exposure-window/SKILL.md --files examples/exposure-window/companions.json
+.venv/bin/knowledge-ledger read-skill-draft --db team.sqlite --member scheduler \
+  --id exposure-window --include-files
 ```
 
-In a fresh chat, ask your assistant to find the team's current shift-briefing procedure and explain when it applies. The plugin first requests metadata, then opens the complete published instructions selected for the task. Have the operator change an exception and publish revision 2 under the same name and audience. Ask the same assistant to recheck the current procedure. The same installed connection can read the new revision and still open revision 1 explicitly. Publication is a trusted operator action. Each audience sees the same catalog subset it can read, and MCP clients have read access to the catalog. The SQLite directory belongs with the host's other private ledger state.
+Inspect the instructions, code and examples. Use the full `digest` from the edit you reviewed; `content_digest` identifies the proposed publication's bytes. Substitute the author and audience from the agent's handoff when publishing a conversational draft.
 
-Publishing an unchanged revision again is safe. Reusing a revision with different bytes, changing an existing skill's audience or skipping a revision fails. The SHA-256 digest identifies the exact published file and can be verified independently. A method describes a workflow and grants no additional tool permissions.
+```sh
+.venv/bin/knowledge-ledger publish-skill-draft --db team.sqlite --member scheduler \
+  --id exposure-window --expected-digest REVIEWED_DRAFT_DIGEST
+.venv/bin/knowledge-ledger run-skill-script --db team.sqlite --id exposure-window \
+  --revision 1 --path scripts/window.js --input '{"minutes":24,"exposure":5}'
+```
 
-## Verify the installed path
+The response includes `output`, `revision`, `path` and the publication `digest`. Ask an ordinary reader the exposure question in their own chat. The plugin checks the authorized catalog first, including references inside another skill. After a genuine catalog miss it can use and identify an outside method. A request that specifically selects an outside method takes precedence. A failed connection or withdrawn team method requires addressing that condition.
 
-From the checkout, run `.venv/bin/python evals/catalog_plugin.py` using the environment created above. Add `--native` when Codex CLI is installed to exercise the real client. The native check uses a temporary profile, registers this checkout's marketplace, installs its portable plugin, locates the bundled skill in the runtime's skill inventory, opens a temporary chat and calls the catalog through the plugin's own MCP connection. While that client stays connected, the operator publishes a revision. The same native connection must retrieve the exact new bytes. The check makes no model request and leaves the operator's regular Codex profile alone.
+## Revise, discard or withdraw
 
-A separate loopback OpenSSH run used the plugin connector and two disposable keys bound to field and review audiences on one ledger. The field connection received an unavailable result for a review-only method. The review connection opened its exact published content. A team can repeat that check on its own host with the setup above.
+Ask the authoring agent to base a new draft on the current publication. The agent can supply only the skill ID and base revision to copy all published bytes into the draft. The CLI equivalent uses `create-skill-draft --id exposure-window --base-revision 1` with the same database, member and audience. To change the setup allowance to six minutes, change the script and any reference that states the old allowance, retain compatible examples, and check a newly chosen window. A script-only edit also produces a separate release digest even when SKILL.md stays byte-identical. `file_changes` edits individual paths and uses JSON null to remove a file. Alternatively the author can replace the complete `files` map. The server validates the resulting bundle and requires the last draft digest. The operator reviews and publishes the new edit. If another author published first, reread the current release and reconcile the changes in a draft based on that revision.
+
+An open reader connection loads the new publication on its next lookup. The 24-minute window with six minutes of setup now fits **3** five-minute exposures. A run pinned to revision 1 returns a stale error. `read_skill` with a revision retrieves the historical instructions and manifest, and `read_skill_file` pages one file by revision, path and character offset. Old text-only consumers still receive `content`. For a text-only method the original operator command and SHA-256 of the exact SKILL.md bytes remain supported:
+
+```sh
+.venv/bin/knowledge-ledger publish-skill --db team.sqlite --revision 1 \
+  --file knowledge_ledger/data/team/shift-briefing-v1.md
+```
+
+An author can ask their agent to discard their own draft. The CLI equivalent is `discard-skill-draft` with the owner, skill ID and exact draft digest. To take a published skill out of use, the operator runs this command with its actual audience and current revision:
+
+```sh
+.venv/bin/knowledge-ledger withdraw-skill --db team.sqlite --audience field --id exposure-window --revision 2
+```
+
+Withdrawal closes catalog access to every revision of that name, including execution, historical files and drafts inherited from it. It retains the publication bytes and withdrawal in SQLite. The name stays retired. A scoped exact-name lookup reports the withdrawal; an unrelated audience receives the same empty listing as for an unknown name.
+
+## Upgrade an existing installation
+
+The operator drains old server processes, updates the existing host environment from the selected release and checks the existing database. Readers keep their member bindings and SSH aliases. Codex users refresh the installed workflow once to pick up catalog-first skill selection. Individual team publications then arrive through the existing MCP connection. [Host upgrade](shared-host.md#upgrade-the-host) · [Installed Codex upgrade and verification](client-skill-upgrade.md)

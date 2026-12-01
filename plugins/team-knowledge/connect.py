@@ -30,6 +30,10 @@ def command_for(config):
             "--audience", "field", "--member", config["member"], "--client-label", config["client_label"]]
     if config.get("allow_documents"):
         command.append("--allow-documents")
+    if config.get("allow_skill_authoring") is True:
+        if not isinstance(config["member"], str) or not config["member"].strip() or config["member"].strip() == "local":
+            raise ValueError("draft authoring requires a named local participant")
+        command.append("--allow-skill-authoring")
     return command
 
 
@@ -38,17 +42,34 @@ def main():
     choose = parser.add_mutually_exclusive_group()
     choose.add_argument("--local", type=Path, help="select an existing SQLite file for field access")
     choose.add_argument("--ssh", metavar="ALIAS", help="select an operator-provisioned SSH alias")
-    parser.add_argument("--member", default="local", help="local attribution label")
-    parser.add_argument("--client-label", default="codex", help="local client attribution label")
+    choose.add_argument("--enable-local-authoring", action="store_true",
+                        help="grant draft authoring to the named participant on the existing local connection")
+    parser.add_argument("--member", help="local attribution label")
+    parser.add_argument("--client-label", help="local client attribution label")
     parser.add_argument("--allow-documents", action="store_true", help="enable agent-assisted selected document sharing on this local connection")
+    parser.add_argument("--allow-skill-authoring", action="store_true", help="allow this named local participant to manage their own skill drafts")
     args = parser.parse_args()
+    if args.allow_skill_authoring and (not args.local or not args.member or args.member.strip() in ("", "local")):
+        parser.error("--allow-skill-authoring requires --local and an explicit participant label")
+    if args.enable_local_authoring and (args.member is not None or args.client_label is not None or args.allow_documents):
+        parser.error("--enable-local-authoring uses the existing participant and settings; use it on its own")
     path = settings_file()
-    if args.local or args.ssh:
-        if args.ssh:
+    if args.local or args.ssh or args.enable_local_authoring:
+        if args.enable_local_authoring:
+            if not path.is_file():
+                raise ValueError("choose a named local connection first")
+            config = json.loads(path.read_text())
+            if config.get("mode") != "local":
+                raise ValueError("ask the SSH host operator to bind authoring to your key")
+            if not config.get("member", "").strip() or config["member"].strip() == "local":
+                raise ValueError("configure a named local participant before enabling draft authoring")
+            config["allow_skill_authoring"] = True
+        elif args.ssh:
             config = {"mode": "ssh", "alias": args.ssh}
         else:
             config = {"mode": "local", "db": str(args.local.absolute()), "python": sys.executable,
-                      "member": args.member, "client_label": args.client_label, "allow_documents": args.allow_documents}
+                      "member": args.member or "local", "client_label": args.client_label or "codex", "allow_documents": args.allow_documents,
+                      "allow_skill_authoring": args.allow_skill_authoring}
         command_for(config)
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as out:

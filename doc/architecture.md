@@ -50,7 +50,7 @@ With the sample question, the draft adds context about a trial. Only the adopted
 | Agent-led investigation | Permission-scoped metadata lookup, text search, canonical reads and history | Independent search, discover, read and history over synthetic records |
 | Contributions from different teammates | Each authenticated contributor appends their own work record. The service records the employee, agent client and source lineage. | Each agent can discover a colleague’s note in the shared audience, open its citations and append a separate follow-up. The launch binds audience, member and client; a named work log groups contributions across teammates. |
 | Source lifecycle | Selected imports, version history and withdrawal-sensitive retrieval | Uploaded files and input documents, immutable revisions and withdrawal of dependent actions and handoffs |
-| Shared methods | Agents discover and load the current reviewed method for their task | Installable team plugin and versioned, audience-scoped SKILL.md catalog |
+| Shared methods | Agents discover and load the current reviewed method for their task | Installable team plugin, private author drafts, operator-reviewed versioned files and host-side execution of current calculators |
 | Client access | Authenticated employee connections across multiple agent clients | A local MCP server with a fixed audience, plus an optional shared host with per-key SSH commands |
 | Qualification | End-to-end checks at the client, permission and storage boundaries | Public CLI journeys, real SDK transport checks and inspectable agent handoffs |
 

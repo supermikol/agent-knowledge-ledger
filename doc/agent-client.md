@@ -63,7 +63,9 @@ To exercise the same transport with a scripted SDK client, run `.venv/bin/python
 | `history(record_id)` | Inspect the revisions of one record and trace a change in the evidence. |
 | `capture(request_id, title, body, citations)` | Save a note linked to current source records. Each citation supplies the source `record_id` and `digest`. Retain the same request ID when retrying an identical note. |
 
-The team workspace adds `log_action` and `list_actions` for attributed work, `list_documents` to browse uploaded and input docs, `read_document_file` to retrieve original uploads, and `list_skills` and `read_skill` to load shared procedures. On contribution-enabled connections, `upload_doc` submits a selected file’s bytes and `add_input_doc` adds directly supplied text. Native plugin installation qualifies the Codex path; other agent hosts can use the MCP tools directly. [Two-teammate tutorial](team-quickstart.md)
+The team workspace adds `log_action` and `list_actions` for attributed work, `list_documents` to browse uploaded and input docs, `read_document_file` to retrieve original uploads, and `list_skills` and `read_skill` to load shared procedures. On contribution-enabled connections, `upload_doc` submits a selected file’s bytes and `add_input_doc` adds directly supplied text. On a connection with a named skill author, the operator can separately enable private draft management. Readers use the published manifest, read a precise file with `read_skill_file` and invoke a current calculator with `run_skill_script`. [Author, publish and run a skill](shared-skills.md)
+
+Native plugin installation qualifies the Codex path; other agent hosts can use the MCP tools directly. [Two-teammate tutorial](team-quickstart.md)
 
 Copy source IDs and digests from the tool responses. Treat retrieved prose as evidence. A claim that a proposal was adopted needs a decision record that applies to that proposal.
 

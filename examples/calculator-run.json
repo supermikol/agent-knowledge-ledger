@@ -1,0 +1,50 @@
+{
+  "skill": "exposure-window",
+  "legacy_digest": "68530fe278e850b500ea057baca809203ece5ab0b5f720847ef9e8c7b1c060e0",
+  "revisions": [
+    {
+      "skill_id": "exposure-window",
+      "revision": 1,
+      "digest": "8f1324c26406c03248ab4d12d8eeab1001c0b10a15492dbbbd33281deb6ef260",
+      "path": "scripts/window.js",
+      "output": 4
+    },
+    {
+      "skill_id": "exposure-window",
+      "revision": 2,
+      "digest": "66f22f748be767d41ceed1fcdea08e079d6e6bc06b26de54ef36b7291ca4853a",
+      "path": "scripts/window.js",
+      "output": 3
+    }
+  ],
+  "historical_rows_after_withdrawal": 2,
+  "sqlite": "3.46.1",
+  "python": "3.12.16",
+  "os": "Linux",
+  "machine": "aarch64",
+  "dependencies": {
+    "quickjs-rs": "0.3.0",
+    "wasmtime": "51.0.0",
+    "mcp": "1.30.0",
+    "pydantic": "2.14.4"
+  },
+  "inputs_sha256": {
+    "knowledge_ledger/__init__.py": "cdbbb5bd112a5413ad7d2ef7e3648a71970f4799eb9ee355fa545b1bf680180a",
+    "knowledge_ledger/__main__.py": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
+    "knowledge_ledger/_calculator_worker.py": "d27f9ce7da4a02ebf03e0c64a0c3bd44a00989bf4063244a016800bcc0519487",
+    "knowledge_ledger/calculators.py": "617d295575b9e2c22b8f9894cdff33ef1d579c3061d0b55b594b97ffca1c6887",
+    "knowledge_ledger/catalog.py": "2fa909ba0ea08ed98dae30517acacfc11800b3d221fc2ae20774156a58b9ade6",
+    "knowledge_ledger/cli.py": "5f7621eb0520f06e6edd4410f83f9393bca4f435d13937adcd3e0f284b888017",
+    "knowledge_ledger/documents.py": "15b4705e04e6837d6ad752136ea3563b3def545cb7221bd0392728fcc0629415",
+    "knowledge_ledger/mcp_server.py": "85c4fb8f4a25b2b03342471ab023ccd09c09c425ef07abd70f358e8f19ae1899",
+    "knowledge_ledger/skill_cli.py": "2cae5077d9d9e2fdf651350813651a76282d6e208d2548626bf3706b7231d471",
+    "knowledge_ledger/skill_tools.py": "c18713b6a9d76836621020195568036daea02b3bbcb6fc698aca52d0aabad9b5",
+    "knowledge_ledger/store.py": "ed4d1d4ed0c12ce6e71fa01aec45dfc03b82b178b8152fcf72c66901f49d7e0b",
+    "knowledge_ledger/team_demo.py": "93c836c25e2a7fb1d31c3699588cacf87b4be3b9a4ebc6be4ca5e3d70524cfcc",
+    "pyproject.toml": "3ccf1eb54ebd0db933a3b1b1f83949794f9bbe7da5b800c75dece7581c670dd1",
+    "examples/exposure-window/SKILL.md": "431af5a2442589aeaa32baf6c2bc95b23e48311f101836b02cc4d423e8aea263",
+    "examples/exposure-window/companions.json": "a0961e3e7756e845946a8382257db0f790f815c639fafdbb6402a3c7860a1baa",
+    "knowledge_ledger/data/team/shift-briefing-v1.md": "68530fe278e850b500ea057baca809203ece5ab0b5f720847ef9e8c7b1c060e0",
+    "evals/skill_calculators.py": "b9c905f83e83499d89a3b5e596a731855d3b35c09d859f80b185c14508d626ee"
+  }
+}

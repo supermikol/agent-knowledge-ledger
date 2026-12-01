@@ -105,14 +105,13 @@ def parser():
     commands.add_parser("demo", help="run a scripted, offline shift handoff")
     demo = commands.add_parser("team-demo", help="see two independent agent connections use logs, docs and skills")
     demo.add_argument("--json", action="store_true", help="print the receipts as JSON")
+    from .skill_cli import skill_commands
+    skill_commands(commands)
     document_commands(commands)
     for name, help_text in [
         ("init", "initialize an empty team database (safe to repeat)"),
         ("log-action", "append attributed progress to a named work log"),
         ("list-actions", "read a named work log"),
-        ("publish-skill", "publish an exact SKILL.md revision to the shared catalog"),
-        ("list-skills", "find team procedures available to this audience"),
-        ("read-skill", "read a published team procedure"),
         ("seed", "load the synthetic observatory"),
         ("apply", "atomically import an array of source revisions"),
         ("withdraw", "hide a source and dependent handoffs"),
@@ -124,23 +123,14 @@ def parser():
     ]:
         cmd = commands.add_parser(name, help=help_text)
         cmd.add_argument("--db", default="ledger.db", help="SQLite file (default: ledger.db)")
-        if name in {"search", "discover", "read", "history", "capture", "log-action", "list-actions", "publish-skill", "list-skills", "read-skill"}:
+        if name in {"search", "discover", "read", "history", "capture", "log-action", "list-actions"}:
             cmd.add_argument("--audience", choices=AUDIENCES, default="field")
-        if name in {"discover", "search", "list-skills", "list-actions"}:
+        if name in {"discover", "search", "list-actions"}:
             cmd.add_argument("--limit", type=int, default=5)
         if name in {"log-action", "list-actions"}:
             cmd.add_argument("--work", required=True, help="Shared work key, for example night-watch")
         if name == "list-actions":
             cmd.add_argument("--before", help="Use next_before from a previous page")
-        if name == "list-skills":
-            cmd.add_argument("--query", default="")
-            cmd.add_argument("--after", default="")
-        if name == "read-skill":
-            cmd.add_argument("--id", required=True)
-            cmd.add_argument("--revision", type=int)
-        if name == "publish-skill":
-            cmd.add_argument("--file", required=True, type=Path)
-            cmd.add_argument("--revision", required=True, type=int)
         if name == "log-action":
             cmd.add_argument("--member", required=True, help="Participant to attribute this local contribution to")
             cmd.add_argument("--client-label", default="CLI")
@@ -163,9 +153,11 @@ def parser():
 
 
 def run(args):
-    from .catalog import Catalog
     ledger = Ledger(args.db, getattr(args, "audience", "field"), member=getattr(args, "member", "local"),
                     client_label=getattr(args, "client_label", "CLI"))
+    if getattr(args, "skill_command", False):
+        from .skill_cli import run_skill_command
+        return run_skill_command(args, ledger)
     match args.operation:
         case "init":
             return {"initialized": True}
@@ -190,14 +182,6 @@ def run(args):
             return ledger.log_action(args.work, args.request_id, args.title, args.body, parse_citations(args.cite))
         case "list-actions":
             return ledger.list_actions(args.work, args.limit, args.before)
-        case "publish-skill":
-            with args.file.open("rb") as stream:
-                text = stream.read(256_001).decode("utf-8")
-            return Catalog(ledger).publish(text, args.revision)
-        case "list-skills":
-            return Catalog(ledger).list_skills(args.query, args.limit, args.after)
-        case "read-skill":
-            return Catalog(ledger).read_skill(args.id, args.revision)
         case "seed":
             return ledger.apply(fixture())
         case "apply":

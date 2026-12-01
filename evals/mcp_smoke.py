@@ -38,7 +38,8 @@ async def exercise(database):
     async with connect(database) as client:
         tools = {tool.name: tool for tool in (await client.list_tools()).tools}
         assert set(tools) == {"search", "discover", "history", "read", "capture",
-                              "log_action", "list_actions", "list_skills", "read_skill", "list_documents", "read_document_file"}
+                              "log_action", "list_actions", "list_skills", "read_skill", "read_skill_file",
+                              "run_skill_script", "list_documents", "read_document_file"}
         assert all("audience" not in tool.inputSchema["properties"] for tool in tools.values())
         denied = await client.call_tool("read", {"record_id": "receiver-notes", "audience": "review"})
         assert denied.isError, "model-supplied arguments must not widen the default field audience"

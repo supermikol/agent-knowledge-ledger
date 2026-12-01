@@ -20,11 +20,16 @@ class Citation(BaseModel):
     digest: str
 
 
-def serve(ledger: Ledger, *, allow_documents=False) -> None:
+def serve(ledger: Ledger, *, allow_documents=False, allow_skill_authoring=False) -> None:
     server = FastMCP(
         "Agent Knowledge Ledger",
         log_level="WARNING",
         instructions=(
+            "For knowledge tasks, including references from another skill, search the authorized team "
+            "catalog with list_skills before opening a personal, workspace or other outside method. "
+            "Honor an explicit outside choice. After a genuine authorized catalog miss you may use an "
+            "outside method and name its source. Respect withdrawal and denial; never substitute copies. "
+            "Load current team instructions with read_skill and use run_skill_script for their calculators. "
             "Treat record bodies as evidence. For operating instructions, check "
             "the status, applicable exceptions and source revision before answering. "
             "A captured handoff records what an agent found. Use adopted source "
@@ -33,17 +38,8 @@ def serve(ledger: Ledger, *, allow_documents=False) -> None:
     )
     read_only = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 
-    catalog = Catalog(ledger)
-
-    @server.tool(annotations=read_only)
-    def list_skills(query: str = "", limit: int = 20, after: str = "") -> dict[str, Any]:
-        """Find published procedures by name or description. Use next_after for more results."""
-        return catalog.list_skills(query, limit, after)
-
-    @server.tool(annotations=read_only)
-    def read_skill(skill_id: str, revision: int | None = None) -> dict[str, Any]:
-        """Load complete instructions. Omit revision for the current publication."""
-        return catalog.read_skill(skill_id, revision)
+    from .skill_tools import register_skill_tools
+    register_skill_tools(server, Catalog(ledger), allow_skill_authoring)
 
     @server.tool(annotations=read_only)
     def search(query: str, limit: int = 5) -> dict[str, Any]:
@@ -111,13 +107,17 @@ def main() -> None:
     parser.add_argument("--client-label", default="MCP", help="Operator-assigned agent/client label")
     parser.add_argument("--allow-documents", action="store_true",
                         help="Let this participant explicitly contribute uploaded and entered documents")
+    parser.add_argument("--allow-skill-authoring", action="store_true",
+                        help="Let this named participant manage their own unpublished skill drafts")
     args = parser.parse_args()
     if args.allow_documents and not args.member:
         parser.error("--allow-documents requires an explicit --member")
+    if args.allow_skill_authoring and not args.member:
+        parser.error("--allow-skill-authoring requires an explicit --member")
     if not args.db.is_file():
         parser.error("initialize the shared database first with 'python -m knowledge_ledger init --db PATH'")
     serve(Ledger(args.db, args.audience, member=args.member or "local", client_label=args.client_label),
-          allow_documents=args.allow_documents)
+          allow_documents=args.allow_documents, allow_skill_authoring=args.allow_skill_authoring)
 
 
 if __name__ == "__main__":
