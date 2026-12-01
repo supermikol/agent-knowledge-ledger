@@ -25,8 +25,8 @@ jobs:
       - run: python -m knowledge_ledger team-demo --json > team-evidence.json
       - name: Verify the demo preview linked in the README
         run: |
-          python -m knowledge_ledger team-demo > "$RUNNER_TEMP/night-watch-demo.txt"
-          diff -u examples/night-watch-demo.txt "$RUNNER_TEMP/night-watch-demo.txt"
+          python -m knowledge_ledger team-demo > "$RUNNER_TEMP/spring-email-demo.txt"
+          diff -u examples/spring-email-demo.txt "$RUNNER_TEMP/spring-email-demo.txt"
       - run: python examples/verify_team_run.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

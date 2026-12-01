@@ -1,62 +1,57 @@
 # Agent Knowledge Ledger
 
-[![Verify](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml/badge.svg)](https://github.com/supermikol/agent-knowledge-ledger/actions/workflows/verify.yml) · [MIT](LICENSE)
+Agent Knowledge Ledger is a self-hosted workspace where teammates can pick up and finish each other’s work with their own AI agents. Teammates can use different agents or harnesses while sharing the same work history, source documents, and published procedures.
 
-I built Agent Knowledge Ledger so **one teammate’s AI assistant can pick up work another teammate started**. Each person uses their own agent and chat. A shared, self-hosted workspace gives both agents access to the action log, the original documents, and the team’s current procedures through the Model Context Protocol (MCP).
+## Why use Agent Knowledge Ledger?
 
-[See the demo output without installing anything](examples/night-watch-demo.txt) · [Run it locally](#quickstart) · [Connect two teammates](doc/team-quickstart.md)
+A teammate taking over an unfinished task needs to know what to deliver, what has already been tried or decided, and what remains open. Their agent also needs the sources behind those decisions and the team’s current procedure. If that context lives in the previous chat, someone has to reconstruct it for the next agent. The ledger keeps it with the task so a teammate can ask their own agent to continue the work.
 
-## One handoff, two agents
+At a fictional retailer, a campaign planner starts an email brief for the Storage Collection under the shared work item `spring-email`. Their agent reads the uploaded launch plan and records the audience, send date, and pending offer in the **action log**. When merchandising approves the offer, the team adds the approval directly to the **shared docs**.
 
-At a fictional observatory, the outgoing operator shares the observing guide and asks their agent to brief the next shift. The agent logs the guide’s instructions to calibrate every 45 minutes in clear skies and every 15 minutes when frost is visible. It leaves the heavy-rain interval open. Between shifts, the observing lead supplies a new direction and the team publishes a revised briefing skill.
+The campaign owner opens a fresh chat with their own agent.
 
-The incoming teammate opens a fresh chat and asks their own agent to pick up `night-watch`. It can answer without seeing the outgoing chat.
+> Pick up `spring-email` and finish the campaign brief.
 
-| What the incoming agent opens | How it uses it |
-| --- | --- |
-| **Shared action log** | Finds the outgoing operator’s entry and recovers the question they left open. How often should the team calibrate in heavy rain? |
-| **Shared docs base** | Checks the **uploaded** observing guide, then the lead’s **input document** (a note entered directly). The note supplies a 20-minute interval during heavy rain **only while tracking continues**. |
-| **Current team skill** | Loads revision 2 of `shift-briefing` from the shared catalog. The skill asks for the conditions each source covers and the ones it leaves open. The agent records a separate update, cites both documents, and flags paused tracking as unresolved. |
+The second agent recovers the planner’s entry, reads both documents, and follows the current **campaign brief skill** to document the audience, send date, offer scope, and deadline. It saves a brief for review that specifies a Friday email to returning customers and a 15% discount limited to the Storage Collection, valid Friday through Sunday. The planner can reopen the brief and check its citations against the launch plan and merchandising approval.
 
-In a run with two fresh Codex sessions, the incoming agent’s first attempt to save its update failed because a citation was invalid. It corrected the citations and pinned both document revisions. Its saved update ends with the question the next shift still needs to resolve.
+## Installation and setup
 
-> Heavy rain while tracking is paused remains open for the observing lead. Neither source specifies an interval for that condition.
+### Quickstart
 
-The recorded run includes the agents’ source reads, skill revisions, and saved actions. A guided Apple Foundation Models client tried the same handoff. Its saved update and its source-attribution error are included in the case study. [Read the live model results](doc/team-demo-evidence.md) · [Inspect the two-Codex receipt](examples/team-exact-read-run.json)
-
-## Quickstart
-
-Use Python 3.11+ with SQLite FTS5. In a POSIX shell:
+Clone this repository or your fork. From the repository root, run the commands below in a POSIX shell with Python 3.11 or newer and SQLite full-text search (FTS5) enabled. The demo uses two scripted clients and a temporary database, so it can run without a model API key.
 
 ```sh
-git clone https://github.com/supermikol/agent-knowledge-ledger.git
-cd agent-knowledge-ledger
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[mcp]'
 .venv/bin/knowledge-ledger team-demo
 ```
 
-The command runs the handoff offline after installation, using two scripted clients over real MCP connections and a temporary database. It prints the action the incoming client recovered, the two sources it opened, the skill revision it used, and the update both teammates can read. No model key is needed. Add `--json` to inspect the full revision digests and citations.
+The output shows the planner’s action, the documents and skill revision opened by the second client, and the brief it saved. Add `--json` to inspect the exact citations. [Example output](examples/spring-email-demo.txt)
 
-To run the scenario with your own assistants, give each teammate a connection to the same ledger and follow the two prompts in the walkthrough. [Use your own two agents](doc/team-quickstart.md)
+### Use it with your team
 
-## Use it with your team
-
-Create **one shared database** on a host your team controls. Publish a procedure there and connect both agents to it. These commands start an empty workspace and publish the included example method.
+Run the quickstart installation commands on a host your team controls. Create a shared database and publish the example campaign brief skill.
 
 ```sh
 .venv/bin/knowledge-ledger init --db team.sqlite
 .venv/bin/knowledge-ledger publish-skill --db team.sqlite --revision 1 \
-  --file knowledge_ledger/data/team/shift-briefing-v1.md
+  --file knowledge_ledger/data/team/campaign-brief-v1.md
 ```
 
-- **Connect your agents.** Codex users can install the included plugin. Other stdio MCP clients can connect to the same server. On separate laptops, use separate SSH keys bound to the shared host, each teammate’s member label, and their audience. [Plugin setup](doc/shared-skills.md) · [Other MCP clients](doc/agent-client.md) · [Shared host](doc/shared-host.md)
-- **Add team documents.** Use the operator’s local upload/paste form or ask a connected agent with document contribution enabled to share a specific file or entered note. Each revision retains its origin, source label and searchable text. Authorized teammates can also download the exact original file for an uploaded revision. [Shared docs base](doc/shared-docs.md)
-- **Use the action log.** Give both agents the same work key, such as `night-watch`. The installed workflow tells an agent to record material progress on agreed shared work. A colleague can read the log by work key, open its cited documents and contribute their own update. [Action logs](doc/action-logs.md)
-- **Publish team skills.** Maintain self-contained `SKILL.md` methods in the catalog. An authorized host operator publishes each version; agents discover and read the procedures available to their audience. [Skill format and publishing](doc/shared-skills.md)
+Connect each teammate’s agent under its own identity using the installable Codex plugin or another client that supports the Model Context Protocol (MCP) over standard input and output. For teammates on separate machines, the shared host uses individual SSH keys to identify each connection. [Two-person setup](doc/team-quickstart.md) · [Install the Codex plugin](doc/shared-skills.md#connect-a-reader-or-author) · [Upgrade an existing setup](doc/client-skill-upgrade.md)
 
-## Architecture and evaluation
+## How it works
 
-This public edition uses SQLite for shared records, revision history, full-text retrieval and the skill catalog. The larger system I built uses WeKnora to store and search shared content. Its knowledge service manages access, source revisions, action history and published skill versions. [Engineering walkthrough](doc/architecture.md) · [WeKnora](https://github.com/Tencent/WeKnora)
+### Three data types
 
-The repository includes end-to-end checks for real MCP exchanges, document submission, persistent action logs, catalog updates and cross-agent evidence. All example people, decisions and records are fictional. [Evaluation guide](doc/evaluation.md)
+- **Action logs** record progress, decisions, and open questions. Entries are grouped by work item and identify the teammate and agent client that contributed them.
+- **Shared docs** are the team’s source library for uploaded files and documents entered directly. Each citation includes a record ID and revision digest, so a teammate can reopen the source version behind a finding after the document changes.
+- **Shared skills** are team procedures written as `SKILL.md` files. Teammates with authoring access can draft skills with their agents. An operator reviews and publishes each version to the shared catalog. Skills can include JavaScript calculators with checked examples. [Create a shared skill](doc/shared-skills.md#create-in-a-conversation)
+
+### Underlying architecture
+
+Each agent uses MCP to search records, open sources, read published skills, and save updates. The host controls which records a connection can access. When an agent saves an update, the host attributes it to the connected teammate and checks that cited source revisions are current and visible to that connection. The ledger uses SQLite for storage and FTS5 for full-text search.
+
+The Codex plugin directs agents to the team’s skill catalog first. The catalog serves the current published revision, so an existing connection can use an updated skill on its next lookup. Calculators run on the host, which returns the result and the skill revision used. [Architecture](doc/architecture.md) · [Evaluations](doc/evaluation.md)
+
+[Report an issue](https://github.com/supermikol/agent-knowledge-ledger/issues) · [Contributor guide](AGENTS.md) · [MIT license](LICENSE)

@@ -67,7 +67,7 @@ The replay rebuilds the ledger, imports the added source, checks that a new sess
 
 ## Team workspace checks
 
-Run the scripted two-client demo, docs suite and skill catalog suite with the MCP extra installed. The demo uses real stdio connections, attribution, both document origins and a skill update published while the receiver is connected. The document suite checks actual multipart file uploads, input documents, revisions and cross-client visibility. The catalog suite checks publication, visibility and current versus historical instructions.
+Run the scripted spring email demo, docs suite and skill catalog suite with the MCP extra installed. The demo uses real stdio connections, attribution, both document origins and a skill update published while the campaign owner is connected. The document suite checks actual multipart file uploads, input documents, revisions and cross-client visibility. The catalog suite checks publication, visibility and current versus historical instructions.
 
 ```sh
 python -m knowledge_ledger team-demo --json
@@ -76,7 +76,7 @@ python evals/catalog_plugin.py
 python evals/catalog_plugin.py --native
 ```
 
-The last command needs a compatible Codex CLI and exercises installation in a disposable profile. [Live team-agent evidence](team-demo-evidence.md)
+The last command needs a compatible Codex CLI and exercises installation in a disposable profile. [Earlier observatory handoff with live agents](team-demo-evidence.md)
 
 ## Check a scripted skill from authoring to withdrawal
 

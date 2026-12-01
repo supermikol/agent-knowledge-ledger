@@ -1,56 +1,65 @@
-# Use your own two AI agents
+# Prepare a spring email brief with two teammates’ AI agents
 
-Install the [quickstart environment](../README.md#quickstart), then [create `team.sqlite` and publish revision 1](../README.md#use-it-with-your-team). Run the operator commands below from that checkout. Each teammate uses their own MCP-capable agent to reach the same ledger.
+The campaign planner has a launch plan for a Friday email with the collection, audience, and an offer still pending. The campaign owner picks up the open question in a fresh chat and leaves a finished brief for review once merchandising has shared the approved offer.
 
-## Give each teammate a connection
+Install the [quickstart environment](../README.md#quickstart), then [create the shared ledger and publish the first campaign-brief skill](../README.md#use-it-with-your-team). Run the operator commands below from the checkout on the host that holds `team.sqlite`.
 
-**On two laptops**, give each teammate a separate SSH key for the shared host. The host binds the first key to `outgoing-operator` / `sender` and the second to `incoming-lead` / `receiver`. Each teammate can install the Codex plugin under their own OS account and select their SSH alias, or configure their agent’s stdio MCP entry. [Shared-host recipe](shared-host.md) · [Plugin setup](shared-skills.md)
+## Connect the two agents
 
-**For a trial under one OS login**, the plugin’s connection setting is shared by that account. Use two agent apps or isolated profiles, each with its own direct stdio MCP entry. Configure one ledger connection per client. Substitute the absolute paths to the same checkout’s interpreter and `team.sqlite` in both entries. The outgoing operator’s app should launch this command. [Stdio configuration example](agent-client.md)
+**On separate laptops**, give each teammate an SSH key for the same host. Set the first key’s command to use `--member campaign-planner --client-label planner-agent` and the second to use `--member campaign-owner --client-label owner-agent`. Both commands need `--audience field --allow-documents` and the same database path. Each teammate can connect their own Codex plugin through their SSH alias or use their agent’s stdio MCP configuration. [Shared-host recipe](shared-host.md) · [Plugin setup](shared-skills.md#connect-a-reader-or-author)
 
-```sh
-/absolute/path/to/.venv/bin/python -m knowledge_ledger.mcp_server \
-  --db /absolute/path/to/team.sqlite --audience field \
-  --member outgoing-operator --client-label sender --allow-documents
-```
+**Under one OS login**, the plugin’s connection setting is shared. For a local trial, use two agent apps or isolated profiles with separate stdio MCP configurations. In each configuration, use the absolute paths to the checkout’s virtual environment and the same database. [Stdio configuration example](agent-client.md)
 
-The incoming lead’s app should launch its own process with the second identity.
+The planner’s agent launches this command.
 
 ```sh
 /absolute/path/to/.venv/bin/python -m knowledge_ledger.mcp_server \
   --db /absolute/path/to/team.sqlite --audience field \
-  --member incoming-lead --client-label receiver --allow-documents
+  --member campaign-planner --client-label planner-agent --allow-documents
 ```
 
-## Outgoing operator
+The owner’s agent launches its own connection.
 
-Attach the sample [observing guide](../knowledge_ledger/data/team/observing-guide.md) to the first agent, or allow its local file tool to read that specific file. Send this request:
+```sh
+/absolute/path/to/.venv/bin/python -m knowledge_ledger.mcp_server \
+  --db /absolute/path/to/team.sqlite --audience field \
+  --member campaign-owner --client-label owner-agent --allow-documents
+```
 
-> Share the attached observing guide in our field team's docs base. Our shared work is night-watch. Use our current briefing skill to prepare the calibration handoff. Record what we know and what the next shift still needs to establish.
+## The planner shares the launch plan
 
-Look for an action under `night-watch` attributed to `outgoing-operator`. Its source should open as an uploaded document. The guide gives clear-sky and frost intervals and leaves heavy rain open. If your agent cannot read file bytes, submit the same file using the [local form](shared-docs.md), then have the agent find the shared guide.
+Attach the [spring email launch plan](../knowledge_ledger/data/team/spring-email-plan.md) to the planner’s agent, or give it access to that file. Ask it to start the shared brief.
 
-## Between shifts
+> Upload the attached launch plan to our field team’s docs base with the tag `spring-email`. Use our current campaign-brief skill for the spring email. Under the work key `spring-email`, log what we can already brief and what we still need from merchandising. Cite the plan so the campaign owner can pick this up.
 
-Publish revision 2 of the example skill on the host. It adds a step requiring the agent to state the limits of an instruction.
+The planner’s entry should give the owner three details to work with. The email is for returning customers, features the Storage Collection, and is planned for Friday. The offer remains open. If the agent cannot read attachment bytes, upload the plan through the [operator’s document form](shared-docs.md#from-the-operators-browser) and ask the agent to use that shared document.
+
+## Merchandising shares the offer and the host updates the skill
+
+Enter the [approved offer](../knowledge_ledger/data/team/spring-email-offer.md) as text in the shared docs. The host can add it for this walkthrough with the command below. Using standard input creates an entered document.
+
+```sh
+.venv/bin/knowledge-ledger document add --db team.sqlite --id spring-email-offer \
+  --title 'Spring email offer approval' --author merchandising --tag spring-email \
+  --format markdown --stdin < knowledge_ledger/data/team/spring-email-offer.md
+```
+
+Publish the [second revision of campaign-brief](../knowledge_ledger/data/team/campaign-brief-v2.md) on the ledger host. It asks the owner to cover the audience, send timing, offer scope, and end date, and to call out details still awaiting confirmation.
 
 ```sh
 .venv/bin/knowledge-ledger publish-skill --db team.sqlite --revision 2 \
-  --file knowledge_ledger/data/team/shift-briefing-v2.md
+  --file knowledge_ledger/data/team/campaign-brief-v2.md
 ```
 
-## Incoming lead
+## The owner finishes the brief
 
-Start a fresh chat with the second agent. Supply the new source as directly entered text. The second agent needs the work key and the new direction. It can find the earlier action itself.
+Start a fresh chat with the owner’s agent. Give it the work key and the task.
 
-> Add this input document to our field team's docs base under the title “Wet-weather direction.” The observing lead directs a reference calibration every 20 minutes during heavy rain only while tracking continues. There is no interval specified while tracking is paused.
->
-> Pick up night-watch from the previous shift. Read our current shift-briefing skill, inspect the previous action and check the shared documents. Record a separate update explaining what changed and when it applies.
+> Pick up `spring-email` and finish the campaign brief. Check the action log, our current campaign-brief skill, and the shared docs for this campaign. Save the brief for review under the same work key and cite the documents you used.
 
-The result should include two separately attributed actions, two document origins and revision 2 of the team procedure. Use these commands from the host to read back the shared work. Each citation can be opened with `.venv/bin/knowledge-ledger read --db team.sqlite --id RECORD_ID --digest DIGEST`.
+The brief should say the Friday email goes to returning customers and promotes **15% off the Storage Collection only, Friday through Sunday**. The planner can reopen the shared work and see the owner’s brief alongside the earlier entry. To open it from the host, run the first command below. Use a citation’s record ID and digest with the second command to read the exact document behind it.
 
 ```sh
-.venv/bin/knowledge-ledger list-actions --work night-watch --db team.sqlite
-.venv/bin/knowledge-ledger document list --db team.sqlite
-.venv/bin/knowledge-ledger read-skill --id shift-briefing --db team.sqlite
+.venv/bin/knowledge-ledger list-actions --work spring-email --db team.sqlite
+.venv/bin/knowledge-ledger read --db team.sqlite --id RECORD_ID --digest DIGEST
 ```

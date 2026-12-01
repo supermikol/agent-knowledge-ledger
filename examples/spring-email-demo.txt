@@ -1,0 +1,31 @@
+spring-email | two scripted MCP clients, no model key
+
+Draft brief | campaign-planner uses campaign-brief v1
+  Logged after opening the uploaded launch plan
+  Feature the Storage Collection. Send the spring campaign email to returning customers
+  on Friday. The offer is pending merchandising approval.
+
+Handoff | campaign-owner picks up spring-email
+  Recovered campaign-planner’s action “Spring email brief awaiting offer approval” from
+  the shared log.
+
+Shared docs opened by the campaign owner
+  Uploaded file | Spring email launch plan v1 [0fa4fb226f]
+    Feature the Storage Collection. Send the spring campaign email to returning
+    customers on Friday.
+    The offer is pending merchandising approval.
+  Directly entered text | Spring email offer approval v1 [3f1f8adec0]
+    Merchandising approved 15% off the Storage Collection only, valid Friday through
+    Sunday.
+
+Current team skill | campaign-brief v2
+  The campaign owner opened the new revision through the same connection.
+  Check the launch plan and approved offer. State the audience, send timing, offer
+  scope, and offer end date. Mark any unconfirmed details.
+
+Spring email campaign brief ready for review | saved by campaign-owner, reopened by campaign-planner
+  Feature the Storage Collection. Send the spring campaign email to returning customers
+  on Friday. Merchandising approved 15% off the Storage Collection only, valid Friday
+  through Sunday.
+  Cites Spring email launch plan v1 [0fa4fb226f]
+  Cites Spring email offer approval v1 [3f1f8adec0]
